@@ -1528,11 +1528,10 @@ export default function Home() {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.04, type: 'spring', stiffness: 400, damping: 28 }}
                         onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleNavClick(item.id, item.label, e)}
-                        className={`flex items-center justify-between py-3 px-3 rounded-xl text-sm font-bold transition-all touch-target ${
-                          activeSection === item.id
+                        className={`flex items-center justify-between py-3 px-3 rounded-xl text-sm font-bold transition-all touch-target ${activeSection === item.id
                             ? 'text-[#0052cc] bg-[#0052cc]/5'
                             : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-white/5'
-                        }`}
+                          }`}
                       >
                         {item.label}
                       </motion.a>
@@ -1677,7 +1676,7 @@ export default function Home() {
                 variants={itemVariants}
                 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-6xl leading-[1.08] text-slate-900 dark:text-white tracking-[-0.02em]"
               >
-                Engineering the Future with <span className="bg-gradient-to-r from-[#0052cc] via-blue-600 to-purple-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-purple-400">Artificial Intelligence</span>
+                Enterprise AI, SaaS & <span className="bg-gradient-to-r from-[#0052cc] via-blue-600 to-purple-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-purple-400">Custom Web Application Development</span>
               </motion.h1>
 
               {/* OpenAI-style rotating word subtitle */}

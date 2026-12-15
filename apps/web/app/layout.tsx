@@ -14,9 +14,9 @@ const getMetadataBase = () => {
 };
 
 export const metadata: Metadata = {
-  title: 'Algoguido Technologies | AI Solutions, Enterprise Software, Data Analytics & Research',
+  title: 'Algoguido Technologies | AI, SaaS & Custom Web Apps',
   description:
-    'Algoguido Technologies Private Limited delivers AI solutions, enterprise software, research, data analytics, cloud applications, internships, education and digital transformation solutions.',
+    'Algoguido Technologies builds AI solutions, SaaS platforms, custom web apps, enterprise CRM/ERP & data analytics in Guwahati, Assam. Start your project today.',
   keywords: [
     'Algoguido Technologies',
     'Algoguido Technologies Private Limited',
@@ -52,6 +52,9 @@ export const metadata: Metadata = {
     'Digital Transformation',
     'Software Development',
     'Technology Consulting',
+    'SaaS',
+    'Custom Web Apps',
+    'Custom Web Application Development',
     'Guwahati',
     'Assam',
     'India',
@@ -91,23 +94,23 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://algoguido.com',
     siteName: 'Algoguido Technologies',
-    title: 'Algoguido Technologies | AI Solutions, Enterprise Software & Research',
+    title: 'Algoguido Technologies | AI, SaaS & Custom Web Apps',
     description:
-      'Enterprise-grade AI solutions, custom software engineering, cloud applications, professional internships, and digital transformation architectures.',
+      'Algoguido Technologies builds AI solutions, SaaS platforms, custom web apps, enterprise CRM/ERP & data analytics in Guwahati, Assam. Start your project today.',
     images: [
       {
         url: '/hero-image.png',
         width: 1200,
         height: 630,
-        alt: 'Algoguido Technologies - Engineering the Future with Artificial Intelligence',
+        alt: 'Algoguido Technologies - Enterprise AI, SaaS & Custom Web Application Development',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Algoguido Technologies | AI Solutions & Enterprise Software',
+    title: 'Algoguido Technologies | AI, SaaS & Custom Web Apps',
     description:
-      'We build intelligent enterprise software, AI-powered products, cloud-native platforms, and digital ecosystems.',
+      'Algoguido Technologies builds AI solutions, SaaS platforms, custom web apps, enterprise CRM/ERP & data analytics in Guwahati, Assam. Start your project today.',
     images: ['/hero-image.png'],
     creator: '@algoguido',
     site: '@algoguido',
