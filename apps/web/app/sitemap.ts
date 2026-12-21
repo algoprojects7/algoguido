@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const routes = [
     '',
+    '/academic-project',
     '/industrial-training',
     '/privacy-policy',
     '/terms-of-service',
@@ -15,6 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: route === '' ? 'daily' : 'monthly',
-    priority: route === '' ? 1.0 : route === '/industrial-training' ? 0.9 : 0.5,
+    priority:
+      route === ''
+        ? 1.0
+        : route === '/academic-project' || route === '/industrial-training'
+          ? 0.9
+          : 0.5,
   }));
 }

@@ -20,7 +20,10 @@ import {
   Award,
   Mail,
   Briefcase,
-  UserPlus
+  UserPlus,
+  FileText,
+  ExternalLink,
+  Download
 } from 'lucide-react';
 import { motion as originalMotion, AnimatePresence } from 'framer-motion';
 const motion = originalMotion as any;
@@ -62,6 +65,9 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const [apps, setApps] = useState<any[]>([]);
   const [appsLoading, setAppsLoading] = useState(false);
   const [appSearchQuery, setAppSearchQuery] = useState('');
+  const [appProgramFilter, setAppProgramFilter] = useState<'ALL' | 'Academic Project' | 'Industrial Internship' | 'EDUCATION_PORTAL'>('ALL');
+  const [appNoteInput, setAppNoteInput] = useState('');
+  const [appActionLoading, setAppActionLoading] = useState(false);
 
   // Products states
   const [products, setProducts] = useState<any[]>([]);
@@ -287,6 +293,35 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
     }
   };
 
+  const parseApplicationMeta = (lead: any) => {
+    const rawText = [lead?.message || '', ...(lead?.notes?.map((n: any) => n.content) || [])].join('\n');
+    const extract = (label: string) => {
+      const regex = new RegExp(`^${label}:\\s*(.+)$`, 'mi');
+      const match = rawText.match(regex);
+      return match ? match[1].trim() : '';
+    };
+
+    const programType =
+      extract('Program Type') ||
+      extract('Program') ||
+      lead.program ||
+      (lead.source === 'ACADEMIC_PROJECT' ? 'Academic Project' : 'Paid Internship');
+
+    return {
+      programType,
+      gender: extract('Gender'),
+      university: extract('University / College') || lead.company || '',
+      course: extract('Course'),
+      semester: extract('Semester / Year'),
+      department: extract('Department / Specialization'),
+      preferredDomain: extract('Preferred Domain'),
+      selectedTopic: extract('Selected Topic'),
+      hodLetterUrl: extract('HoD Forwarding Letter PDF'),
+      hodFileName: extract('HoD Letter File Name'),
+      coverLetter: extract('Cover Letter'),
+    };
+  };
+
   const fetchApplications = async () => {
     setAppsLoading(true);
     try {
@@ -296,11 +331,21 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
         headers['Authorization'] = `Bearer ${token}`;
       }
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-      const res = await fetch(`${apiUrl}/leads`, { headers });
+      const res = await fetch(`${apiUrl}/leads?limit=100`, { headers });
       if (res.ok) {
         const data = await res.json();
         const leadsData = data.data || data;
-        const eduApps = leadsData.filter((l: any) => l.source === 'EDUCATION_PORTAL');
+        const eduApps = leadsData
+          .filter(
+            (l: any) =>
+              l.source === 'ACADEMIC_PROJECT' ||
+              l.source === 'EDUCATION_PORTAL' ||
+              l.source === 'INDUSTRIAL_PORTAL'
+          )
+          .map((l: any) => ({
+            ...l,
+            meta: parseApplicationMeta(l),
+          }));
         setApps(eduApps);
       } else {
         setApps([]);
@@ -309,6 +354,77 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
       setApps([]);
     } finally {
       setAppsLoading(false);
+    }
+  };
+
+  const handleUpdateAppStage = async (id: string, stage: string) => {
+    setAppActionLoading(true);
+    try {
+      const token = sessionStorage.getItem('algoguido_admin_token');
+      const headers: any = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+      const res = await fetch(`${apiUrl}/leads/${id}/stage`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ stage }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setApps((prev) =>
+          prev.map((a) => (a.id === id ? { ...a, stage: updated.stage || stage } : a))
+        );
+        setSelectedAppDetail((prev: any) =>
+          prev && prev.id === id ? { ...prev, stage: updated.stage || stage } : prev
+        );
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.message || 'Unable to update stage (check allowed stage transitions).');
+      }
+    } catch (e) {
+      console.error('Failed to update application stage:', e);
+    } finally {
+      setAppActionLoading(false);
+    }
+  };
+
+  const handleAddAppNote = async (id: string) => {
+    if (!appNoteInput.trim()) return;
+    setAppActionLoading(true);
+    try {
+      const token = sessionStorage.getItem('algoguido_admin_token');
+      const headers: any = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+      const res = await fetch(`${apiUrl}/leads/${id}/notes`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ content: appNoteInput.trim() }),
+      });
+      if (res.ok) {
+        const createdNote = await res.json();
+        setApps((prev) =>
+          prev.map((a) =>
+            a.id === id ? { ...a, notes: [createdNote, ...(a.notes || [])] } : a
+          )
+        );
+        setSelectedAppDetail((prev: any) =>
+          prev && prev.id === id
+            ? { ...prev, notes: [createdNote, ...(prev.notes || [])] }
+            : prev
+        );
+        setAppNoteInput('');
+      } else {
+        alert('Failed to add review note.');
+      }
+    } catch (e) {
+      console.error('Failed to add application note:', e);
+    } finally {
+      setAppActionLoading(false);
     }
   };
 
@@ -1404,10 +1520,10 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
               /* Applications Tab */
               <div className="flex flex-col gap-6 w-full animate-fade-in pb-12">
                 <Card variant="glass" className="p-6 md:p-8 bg-white/45 border-white/60 shadow-sm w-full">
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
                     <div>
-                      <h3 className="font-display font-bold text-lg text-slate-800">Academic & Education Applications</h3>
-                      <p className="text-xs text-slate-500">Internship, FDP, Workshop, and Research logs from Education portal</p>
+                      <h3 className="font-display font-bold text-lg text-slate-800">Academic &amp; Education Applications</h3>
+                      <p className="text-xs text-slate-500">Academic Project, Industrial Internship, and Education Portal submissions</p>
                     </div>
                     <div className="flex items-center gap-3 w-full md:w-auto">
                       <div className="relative flex-grow md:w-64">
@@ -1416,7 +1532,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                         </span>
                         <input
                           type="text"
-                          placeholder="Search applications..."
+                          placeholder="Search name, college, topic..."
                           value={appSearchQuery}
                           onChange={(e) => setAppSearchQuery(e.target.value)}
                           className="pl-9 pr-3 py-2 rounded-xl text-xs border border-slate-200 bg-white/65 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
@@ -1428,56 +1544,139 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                     </div>
                   </div>
 
+                  {/* Program Type Filter Pills */}
+                  <div className="flex flex-wrap items-center gap-2 mb-6">
+                    {[
+                      { id: 'ALL', label: 'All Applications' },
+                      { id: 'Academic Project', label: 'Academic Project' },
+                      { id: 'Industrial Internship', label: 'Industrial Internship' },
+                      { id: 'EDUCATION_PORTAL', label: 'Education Portal' },
+                    ].map((pill) => (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => setAppProgramFilter(pill.id as any)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors border ${
+                          appProgramFilter === pill.id
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                            : 'bg-white/70 text-slate-600 border-slate-200 hover:bg-white'
+                        }`}
+                      >
+                        {pill.label}
+                      </button>
+                    ))}
+                  </div>
+
                   {appsLoading ? (
                     <div className="py-12 flex justify-center text-slate-400 font-bold animate-pulse text-sm">
                       Syncing academic databases...
                     </div>
                   ) : apps.length === 0 ? (
                     <div className="py-12 text-center text-slate-400 text-sm font-medium">
-                      No student applications registered. Submit form under "Education" on public site contact page.
+                      No student applications registered yet. Submissions from /academic-project and Education portal appear here.
                     </div>
                   ) : (
                     <div className="overflow-x-auto w-full">
-                      <table className="w-full text-left border-collapse min-w-[800px]">
+                      <table className="w-full text-left border-collapse min-w-[960px]">
                         <thead>
                           <tr className="border-b border-slate-200/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
-                            <th className="pb-3 w-[180px]">Candidate Name</th>
-                            <th className="pb-3 w-[180px]">Email & Contact</th>
-                            <th className="pb-3 w-[180px]">University/College</th>
+                            <th className="pb-3 w-[190px]">Candidate Name</th>
+                            <th className="pb-3 w-[180px]">Email &amp; Contact</th>
+                            <th className="pb-3 w-[190px]">University &amp; Dept</th>
                             <th className="pb-3 w-[150px]">Program Type</th>
-                            <th className="pb-3 text-slate-400">Core Skillset</th>
-                            <th className="pb-3 text-center">Score</th>
-                            <th className="pb-3 text-right w-[120px]">Actions</th>
+                            <th className="pb-3 w-[180px]">Domain / Topic</th>
+                            <th className="pb-3 w-[110px]">HoD Letter</th>
+                            <th className="pb-3 text-center">Score &amp; Stage</th>
+                            <th className="pb-3 text-right w-[140px]">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-slate-700 text-xs">
                           {apps
-                            .filter((a) =>
-                              a.name?.toLowerCase()?.includes(appSearchQuery.toLowerCase()) ||
-                              a.email?.toLowerCase()?.includes(appSearchQuery.toLowerCase()) ||
-                              a.company?.toLowerCase()?.includes(appSearchQuery.toLowerCase())
-                            )
+                            .filter((a) => {
+                              if (appProgramFilter === 'Academic Project') {
+                                if (a.meta?.programType !== 'Academic Project') return false;
+                              } else if (appProgramFilter === 'Industrial Internship') {
+                                if (a.meta?.programType !== 'Industrial Internship') return false;
+                              } else if (appProgramFilter === 'EDUCATION_PORTAL') {
+                                if (a.source !== 'EDUCATION_PORTAL') return false;
+                              }
+
+                              const q = appSearchQuery.toLowerCase();
+                              if (!q) return true;
+                              return (
+                                a.name?.toLowerCase()?.includes(q) ||
+                                a.email?.toLowerCase()?.includes(q) ||
+                                a.company?.toLowerCase()?.includes(q) ||
+                                a.meta?.course?.toLowerCase()?.includes(q) ||
+                                a.meta?.selectedTopic?.toLowerCase()?.includes(q) ||
+                                a.meta?.preferredDomain?.toLowerCase()?.includes(q)
+                              );
+                            })
                             .map((a) => (
                               <tr key={a.id} className="hover:bg-slate-50/20 transition-colors">
-                                <td className="py-3.5">
+                                <td className="py-3.5 pr-2">
                                   <div className="font-semibold text-slate-800">{a.name}</div>
-                                  <div className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[200px]">{a.message || a.notes?.[0]?.content}</div>
+                                  <div className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[180px]">
+                                    {a.meta?.course
+                                      ? `${a.meta.course}${a.meta.semester ? ` • ${a.meta.semester}` : ''}`
+                                      : a.message || a.notes?.[0]?.content}
+                                  </div>
                                 </td>
-                                <td className="py-3.5">
+                                <td className="py-3.5 pr-2">
                                   <div className="font-medium text-slate-700">{a.email}</div>
-                                  <div className="text-[10px] text-slate-400 mt-0.5">{a.phone}</div>
+                                  <div className="text-[10px] text-slate-400 mt-0.5">{a.phone || '—'}</div>
                                 </td>
-                                <td className="py-3.5 text-slate-600 font-semibold">{a.company}</td>
-                                <td className="py-3.5 font-bold text-slate-800">
-                                  {a.program || 'Paid Internship'}
+                                <td className="py-3.5 pr-2">
+                                  <div className="text-slate-700 font-semibold">{a.meta?.university || a.company || '—'}</div>
+                                  {a.meta?.department && (
+                                    <div className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[180px]">{a.meta.department}</div>
+                                  )}
                                 </td>
-                                <td className="py-3.5 text-slate-600 font-mono text-[10px]">
-                                  {a.skills || 'React, Python, SQL'}
+                                <td className="py-3.5 pr-2">
+                                  <span
+                                    className={`inline-flex px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
+                                      a.meta?.programType === 'Academic Project'
+                                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                        : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                    }`}
+                                  >
+                                    {a.meta?.programType || a.program || 'Paid Internship'}
+                                  </span>
+                                </td>
+                                <td className="py-3.5 pr-2">
+                                  <div className="text-slate-700 font-medium truncate max-w-[170px]">
+                                    {a.meta?.preferredDomain || '—'}
+                                  </div>
+                                  {a.meta?.selectedTopic && (
+                                    <div className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[170px]">
+                                      {a.meta.selectedTopic}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-3.5 pr-2">
+                                  {a.meta?.hodLetterUrl ? (
+                                    <a
+                                      href={a.meta.hodLetterUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-[10px] font-bold transition-colors"
+                                    >
+                                      <FileText className="w-3 h-3" />
+                                      View PDF
+                                    </a>
+                                  ) : (
+                                    <span className="text-[10px] text-slate-400">—</span>
+                                  )}
                                 </td>
                                 <td className="py-3.5 text-center">
-                                  <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                                    {a.score || 85}/100
-                                  </span>
+                                  <div className="flex flex-col items-center gap-1">
+                                    <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                      {a.score || 85}/100
+                                    </span>
+                                    <span className="text-[10px] font-semibold text-slate-500">
+                                      {a.stage || 'NEW'}
+                                    </span>
+                                  </div>
                                 </td>
                                 <td className="py-3.5 text-right">
                                   <div className="flex items-center justify-end gap-2">
@@ -2423,10 +2622,12 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                 </div>
               </div>
               {/* Row 3 */}
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="flex flex-col gap-1">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Program Type</span>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-lg w-fit bg-indigo-100 text-indigo-700">{selectedAppDetail.program || 'Industry Internship'}</span>
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-lg w-fit bg-indigo-100 text-indigo-700">
+                    {selectedAppDetail.meta?.programType || selectedAppDetail.program || 'Industry Internship'}
+                  </span>
                 </div>
                 <div className="flex flex-col gap-1">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">AI Score</span>
@@ -2436,7 +2637,121 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                 </div>
                 <div className="flex flex-col gap-1">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Pipeline Stage</span>
-                  <span className="text-xs text-slate-600 font-semibold">{selectedAppDetail.stage || 'NEW'}</span>
+                  <select
+                    disabled={appActionLoading}
+                    value={selectedAppDetail.stage || 'NEW'}
+                    onChange={(e) => handleUpdateAppStage(selectedAppDetail.id, e.target.value)}
+                    className="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="NEW">NEW</option>
+                    <option value="CONTACTED">CONTACTED</option>
+                    <option value="QUALIFIED">QUALIFIED</option>
+                    <option value="PROPOSAL">PROPOSAL</option>
+                    <option value="WON">WON</option>
+                    <option value="LOST">LOST</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Structured Academic Details */}
+              {(selectedAppDetail.meta?.course ||
+                selectedAppDetail.meta?.department ||
+                selectedAppDetail.meta?.preferredDomain ||
+                selectedAppDetail.meta?.selectedTopic) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  {selectedAppDetail.meta?.gender && (
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Gender</span>
+                      <span className="text-xs font-semibold text-slate-700">{selectedAppDetail.meta.gender}</span>
+                    </div>
+                  )}
+                  {selectedAppDetail.meta?.course && (
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Course &amp; Semester</span>
+                      <span className="text-xs font-semibold text-slate-700">
+                        {selectedAppDetail.meta.course}
+                        {selectedAppDetail.meta.semester ? ` (${selectedAppDetail.meta.semester})` : ''}
+                      </span>
+                    </div>
+                  )}
+                  {selectedAppDetail.meta?.department && (
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Department / Specialization</span>
+                      <span className="text-xs font-semibold text-slate-700">{selectedAppDetail.meta.department}</span>
+                    </div>
+                  )}
+                  {selectedAppDetail.meta?.preferredDomain && (
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Preferred Project Domain</span>
+                      <span className="text-xs font-semibold text-slate-700">{selectedAppDetail.meta.preferredDomain}</span>
+                    </div>
+                  )}
+                  {selectedAppDetail.meta?.selectedTopic && (
+                    <div className="flex flex-col gap-0.5 sm:col-span-2">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Selected Project Topic</span>
+                      <span className="text-xs font-semibold text-indigo-700">{selectedAppDetail.meta.selectedTopic}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* HoD Forwarding Letter PDF Card */}
+              {selectedAppDetail.meta?.hodLetterUrl && (
+                <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                      <FileText className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wider block">
+                        Forwarding Letter Signed by HoD (PDF)
+                      </span>
+                      <span className="text-xs font-semibold text-slate-800 truncate block">
+                        {selectedAppDetail.meta.hodFileName || 'HoD-Forwarding-Letter.pdf'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={selectedAppDetail.meta.hodLetterUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 text-xs font-bold transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      Open PDF
+                    </a>
+                    <a
+                      href={selectedAppDetail.meta.hodLetterUrl}
+                      download
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-700 text-xs font-bold transition-colors"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Download
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {/* Add Review Note */}
+              <div className="flex flex-col gap-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Add Coordinator / Supervisor Review Note</span>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={appNoteInput}
+                    onChange={(e) => setAppNoteInput(e.target.value)}
+                    placeholder="Add review remarks, topic approval status, or interview notes..."
+                    className="flex-grow rounded-xl border border-slate-200 px-3.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <button
+                    type="button"
+                    disabled={appActionLoading || !appNoteInput.trim()}
+                    onClick={() => handleAddAppNote(selectedAppDetail.id)}
+                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold disabled:opacity-50 transition-colors shrink-0"
+                  >
+                    Save Note
+                  </button>
                 </div>
               </div>
               {/* Skills */}
