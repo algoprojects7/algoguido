@@ -235,11 +235,10 @@ export default function AcademicProjectPage() {
           >
             <div className="relative rounded-[2rem] overflow-hidden border border-[#E8E0D0] bg-[#F7F3EB] shadow-[0_24px_64px_rgba(30,36,43,0.08)] aspect-[4/3]">
               <img
-                src="/hero-image.png"
+                src="/academic-hero.jpg"
                 alt="Students collaborating on Algoguido Academic Projects"
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1E242B]/25 via-transparent to-transparent" />
             </div>
 
             {/* Top-Right Floating Badge */}
@@ -247,9 +246,9 @@ export default function AcademicProjectPage() {
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.35 }}
-              className="absolute -top-4 right-3 sm:right-6 bg-white/95 backdrop-blur-md border border-[#E8E0D0] rounded-2xl px-4 py-3 shadow-lg flex items-center gap-3"
+              className="absolute -top-5 -right-2 sm:-right-4 bg-white rounded-2xl px-4 py-3 shadow-[0_14px_34px_rgba(30,36,43,0.10)] border border-[#E8E0D0]/70 flex items-center gap-3"
             >
-              <div className="w-9 h-9 rounded-xl bg-[#F7F3EB] text-[#0F2942] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#1D4ED8] flex items-center justify-center shrink-0">
                 <Briefcase className="w-4 h-4" />
               </div>
               <div>
@@ -263,14 +262,14 @@ export default function AcademicProjectPage() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.45 }}
-              className="absolute -bottom-4 left-3 sm:left-6 bg-white/95 backdrop-blur-md border border-[#E8E0D0] rounded-2xl px-4 py-3 shadow-lg flex items-center gap-3"
+              className="absolute -bottom-5 -left-2 sm:-left-4 bg-white rounded-2xl px-4 py-3 shadow-[0_14px_34px_rgba(30,36,43,0.10)] border border-[#E8E0D0]/70 flex items-center gap-3"
             >
-              <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#C25E1A] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#FFF7ED] text-[#C25E1A] flex items-center justify-center shrink-0">
                 <Award className="w-4 h-4" />
               </div>
               <div>
                 <div className="text-xs font-bold text-[#1E242B]">Certified</div>
-                <div className="text-[11px] text-[#57534E]">Technical report &amp; viva ready</div>
+                <div className="text-[11px] text-[#57534E]">Industry-recognized</div>
               </div>
             </motion.div>
           </motion.div>

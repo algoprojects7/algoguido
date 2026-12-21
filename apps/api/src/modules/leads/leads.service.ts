@@ -13,6 +13,136 @@ export class LeadsService {
   }
 
   /**
+   * Parse structured academic project fields from lead notes
+   */
+  private parseAcademicProjectFields(lead: any) {
+    const rawText = (lead?.notes || []).map((n: any) => n.content || '').join('\n');
+    const extract = (label: string) => {
+      const regex = new RegExp(`^${label}:\\s*(.+)$`, 'mi');
+      const match = rawText.match(regex);
+      return match ? match[1].trim() : null;
+    };
+
+    return {
+      id: lead.id,
+      name: lead.name,
+      email: lead.email,
+      phone: lead.phone,
+      university: extract('University / College') || lead.company,
+      gender: extract('Gender'),
+      course: extract('Course'),
+      semester: extract('Semester / Year'),
+      department: extract('Department / Specialization'),
+      programType: extract('Program Type') || 'Academic Project',
+      preferredDomain: extract('Preferred Domain'),
+      selectedTopic: extract('Selected Topic'),
+      hodLetterUrl: extract('HoD Forwarding Letter PDF'),
+      hodFileName: extract('HoD Letter File Name'),
+      coverLetter: extract('Cover Letter'),
+      stage: lead.stage,
+      score: lead.score,
+      source: lead.source,
+      createdAt: lead.createdAt,
+      updatedAt: lead.updatedAt,
+      notes: lead.notes,
+      ...(lead.activities ? { activities: lead.activities } : {}),
+    };
+  }
+
+  /**
+   * List structured Academic Project candidate applications
+   */
+  async findAcademicProjects(
+    query: PaginationQuery,
+    filters?: { stage?: LeadStage; programType?: string }
+  ) {
+    const skip = (query.page - 1) * query.limit;
+    const where: any = {
+      source: 'ACADEMIC_PROJECT',
+      ...(filters?.stage && { stage: filters.stage }),
+      ...(query.search && {
+        OR: [
+          { name: { contains: query.search, mode: 'insensitive' as const } },
+          { email: { contains: query.search, mode: 'insensitive' as const } },
+          { company: { contains: query.search, mode: 'insensitive' as const } },
+        ],
+      }),
+      ...(filters?.programType && {
+        notes: {
+          some: {
+            content: {
+              contains: `Program Type: ${filters.programType}`,
+              mode: 'insensitive' as const,
+            },
+          },
+        },
+      }),
+    };
+
+    const [rows, total] = await Promise.all([
+      this.prisma.lead.findMany({
+        where,
+        skip,
+        take: query.limit,
+        orderBy: { [query.sortBy || 'createdAt']: query.sortOrder || 'desc' },
+        include: {
+          notes: {
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+      }),
+      this.prisma.lead.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / query.limit);
+
+    return {
+      data: rows.map((row) => this.parseAcademicProjectFields(row)),
+      meta: {
+        total,
+        page: query.page,
+        limit: query.limit,
+        totalPages,
+        hasNext: query.page < totalPages,
+        hasPrev: query.page > 1,
+      },
+    };
+  }
+
+  /**
+   * Find single structured Academic Project application by ID
+   */
+  async findOneAcademicProject(id: string) {
+    const lead = await this.prisma.lead.findFirst({
+      where: { id, source: 'ACADEMIC_PROJECT' },
+      include: {
+        notes: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            author: {
+              select: { id: true, name: true, email: true },
+            },
+          },
+        },
+        activities: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            user: {
+              select: { id: true, name: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!lead) {
+      throw new NotFoundException(`Academic Project application with ID ${id} not found`);
+    }
+
+    return this.parseAcademicProjectFields(lead);
+  }
+
+  /**
    * List leads with filtering and pagination
    */
   async findAll(query: PaginationQuery, stage?: LeadStage) {

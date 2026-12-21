@@ -34,6 +34,46 @@ export class LeadsController {
     return this.leadsService.findAll(pagination, stage as LeadStage);
   }
 
+  @Get('academic-projects')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @RequirePermissions('leads:read')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get structured Academic Project candidate applications (for lead.algoguido.com / Admin)',
+  })
+  async findAcademicProjects(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+    @Query('sortBy') sortBy?: string,
+    @Query('sortOrder') sortOrder?: 'asc' | 'desc',
+    @Query('stage') stage?: string,
+    @Query('programType') programType?: string
+  ) {
+    const pagination: PaginationQuery = {
+      page: page ? parseInt(page) : 1,
+      limit: limit ? parseInt(limit) : 20,
+      search,
+      sortBy,
+      sortOrder: sortOrder || 'desc',
+    };
+    return this.leadsService.findAcademicProjects(pagination, {
+      stage: stage as LeadStage,
+      programType,
+    });
+  }
+
+  @Get('academic-projects/:id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @RequirePermissions('leads:read')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get single structured Academic Project candidate application by ID',
+  })
+  async findOneAcademicProject(@Param('id') id: string) {
+    return this.leadsService.findOneAcademicProject(id);
+  }
+
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @RequirePermissions('leads:read')

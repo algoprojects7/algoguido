@@ -15,9 +15,9 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/hero-image.png',
+        url: '/academic-hero.jpg',
         width: 1200,
-        height: 630,
+        height: 900,
         alt: 'Algoguido Technologies Academic Project Program',
       },
     ],
