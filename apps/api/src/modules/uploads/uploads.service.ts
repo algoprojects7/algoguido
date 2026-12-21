@@ -33,17 +33,32 @@ export class UploadsService {
       }
     }
 
+    const safeName = (file.originalname || 'document.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+    const mimeType = file.mimetype || (isPdf ? 'application/pdf' : 'application/octet-stream');
+
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      // Fallback when Vercel Blob is not configured (e.g. local dev or unlinked project)
+      const base64 = Buffer.isBuffer(file.buffer)
+        ? file.buffer.toString('base64')
+        : Buffer.from(file.buffer).toString('base64');
+      return {
+        url: `data:${mimeType};base64,${base64}`,
+        fileName: file.originalname || safeName,
+        size: file.size || 0,
+        mimeType,
+      };
+    }
+
     try {
-      const safeName = (file.originalname || 'document.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
       const blob = await put(`uploads/${Date.now()}-${safeName}`, file.buffer, {
         access: 'public',
-        contentType: file.mimetype || 'application/pdf',
+        contentType: mimeType,
       });
       return {
         url: blob.url,
         fileName: file.originalname || safeName,
         size: file.size || 0,
-        mimeType: file.mimetype || 'application/pdf',
+        mimeType,
       };
     } catch (error: any) {
       throw new BadRequestException(`Failed to upload file to Vercel Blob: ${error.message}`);
