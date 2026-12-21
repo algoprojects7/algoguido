@@ -143,6 +143,152 @@ export class LeadsService {
   }
 
   /**
+   * Parse structured Industrial Training candidate fields from lead notes
+   */
+  private parseIndustrialTrainingFields(lead: any) {
+    const rawText = (lead?.notes || []).map((n: any) => n.content || '').join('\n');
+    const extract = (label: string) => {
+      const regex = new RegExp(`^${label}:\\s*(.+)$`, 'mi');
+      const match = rawText.match(regex);
+      return match ? match[1].trim() : null;
+    };
+
+    return {
+      id: lead.id,
+      name: lead.name,
+      email: lead.email,
+      phone: lead.phone,
+      organization: extract('University / College') || extract('Organization/Institution') || lead.company,
+      status: extract('Current Status'),
+      programType: extract('Program Type') || extract('Program') || 'Industrial Internship',
+      preferredTrack: extract('Preferred Track'),
+      profileLink: extract('GitHub/LinkedIn/Portfolio'),
+      hodLetterUrl: extract('HoD Forwarding Letter PDF'),
+      hodFileName: extract('HoD Letter File Name'),
+      notesText: extract('Details/Notes'),
+      stage: lead.stage,
+      score: lead.score,
+      source: lead.source,
+      createdAt: lead.createdAt,
+      updatedAt: lead.updatedAt,
+      notes: lead.notes,
+      ...(lead.activities ? { activities: lead.activities } : {}),
+    };
+  }
+
+  /**
+   * List structured Industrial Training candidate applications
+   */
+  async findIndustrialTrainings(
+    query: PaginationQuery,
+    filters?: { stage?: LeadStage; programType?: string; track?: string }
+  ) {
+    const skip = (query.page - 1) * query.limit;
+    const noteFilters: any[] = [];
+
+    if (filters?.programType) {
+      noteFilters.push({
+        notes: {
+          some: {
+            content: {
+              contains: filters.programType,
+              mode: 'insensitive' as const,
+            },
+          },
+        },
+      });
+    }
+
+    if (filters?.track) {
+      noteFilters.push({
+        notes: {
+          some: {
+            content: {
+              contains: `Preferred Track: ${filters.track}`,
+              mode: 'insensitive' as const,
+            },
+          },
+        },
+      });
+    }
+
+    const where: any = {
+      source: 'INDUSTRIAL_PORTAL',
+      ...(filters?.stage && { stage: filters.stage }),
+      ...(query.search && {
+        OR: [
+          { name: { contains: query.search, mode: 'insensitive' as const } },
+          { email: { contains: query.search, mode: 'insensitive' as const } },
+          { company: { contains: query.search, mode: 'insensitive' as const } },
+        ],
+      }),
+      ...(noteFilters.length > 0 && { AND: noteFilters }),
+    };
+
+    const [rows, total] = await Promise.all([
+      this.prisma.lead.findMany({
+        where,
+        skip,
+        take: query.limit,
+        orderBy: { [query.sortBy || 'createdAt']: query.sortOrder || 'desc' },
+        include: {
+          notes: {
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+      }),
+      this.prisma.lead.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / query.limit);
+
+    return {
+      data: rows.map((row) => this.parseIndustrialTrainingFields(row)),
+      meta: {
+        total,
+        page: query.page,
+        limit: query.limit,
+        totalPages,
+        hasNext: query.page < totalPages,
+        hasPrev: query.page > 1,
+      },
+    };
+  }
+
+  /**
+   * Find single structured Industrial Training application by ID
+   */
+  async findOneIndustrialTraining(id: string) {
+    const lead = await this.prisma.lead.findFirst({
+      where: { id, source: 'INDUSTRIAL_PORTAL' },
+      include: {
+        notes: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            author: {
+              select: { id: true, name: true, email: true },
+            },
+          },
+        },
+        activities: {
+          orderBy: { createdAt: 'desc' },
+          include: {
+            user: {
+              select: { id: true, name: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!lead) {
+      throw new NotFoundException(`Industrial Training application with ID ${id} not found`);
+    }
+
+    return this.parseIndustrialTrainingFields(lead);
+  }
+
+  /**
    * List leads with filtering and pagination
    */
   async findAll(query: PaginationQuery, stage?: LeadStage) {

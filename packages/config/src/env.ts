@@ -25,6 +25,7 @@ export const serverEnvSchema = z.object({
   API_PORT: z.coerce.number().default(4000),
   API_PREFIX: z.string().default('api'),
   CORS_ORIGINS: z.string().default('http://localhost:3000,http://localhost:3001'),
+  LEAD_API_KEY: z.string().optional(),
 
   // AI
   AI_PROVIDER: z.enum(['gemini', 'openai', 'anthropic']).default('gemini'),
