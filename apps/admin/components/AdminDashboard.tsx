@@ -68,6 +68,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const [appProgramFilter, setAppProgramFilter] = useState<'ALL' | 'Academic Project' | 'Industrial Internship' | 'EDUCATION_PORTAL'>('ALL');
   const [appNoteInput, setAppNoteInput] = useState('');
   const [appActionLoading, setAppActionLoading] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string>('');
 
   // Products states
   const [products, setProducts] = useState<any[]>([]);
@@ -178,6 +179,41 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
     }
   }, [activeTab]);
 
+  // Auto-sync Leads & Applications every 15s and on window focus/visibility
+  useEffect(() => {
+    if (activeTab !== 'dashboard' && activeTab !== 'leads' && activeTab !== 'applications') {
+      return;
+    }
+
+    const syncActiveData = () => {
+      if (activeTab === 'dashboard') {
+        fetchLeads(true);
+        fetchApplications(true);
+      } else if (activeTab === 'leads') {
+        fetchLeads(true);
+      } else if (activeTab === 'applications') {
+        fetchApplications(true);
+      }
+    };
+
+    const intervalId = setInterval(syncActiveData, 15000);
+    const handleFocus = () => syncActiveData();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncActiveData();
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [activeTab]);
+
   const fetchCertificates = async () => {
     setCertsLoading(true);
     try {
@@ -268,8 +304,8 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
     }
   };
 
-  const fetchLeads = async () => {
-    setLeadsLoading(true);
+  const fetchLeads = async (silent = false) => {
+    if (!silent) setLeadsLoading(true);
     try {
       const token = sessionStorage.getItem('algoguido_admin_token');
       const headers: any = {};
@@ -277,19 +313,22 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
         headers['Authorization'] = `Bearer ${token}`;
       }
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-      const res = await fetch(`${apiUrl}/leads`, { headers });
+      const res = await fetch(`${apiUrl}/leads?limit=100&_t=${Date.now()}`, {
+        headers,
+        cache: 'no-store',
+      });
       if (res.ok) {
         const data = await res.json();
         const leadsData = data.data || data;
         setLeads(leadsData);
-      } else {
+      } else if (!silent) {
         setLeads([]);
       }
     } catch (e) {
       console.error('Failed to fetch leads:', e);
-      setLeads([]);
+      if (!silent) setLeads([]);
     } finally {
-      setLeadsLoading(false);
+      if (!silent) setLeadsLoading(false);
     }
   };
 
@@ -322,8 +361,8 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
     };
   };
 
-  const fetchApplications = async () => {
-    setAppsLoading(true);
+  const fetchApplications = async (silent = false) => {
+    if (!silent) setAppsLoading(true);
     try {
       const token = sessionStorage.getItem('algoguido_admin_token');
       const headers: any = {};
@@ -331,7 +370,10 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
         headers['Authorization'] = `Bearer ${token}`;
       }
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-      const res = await fetch(`${apiUrl}/leads?limit=100`, { headers });
+      const res = await fetch(`${apiUrl}/leads?limit=100&_t=${Date.now()}`, {
+        headers,
+        cache: 'no-store',
+      });
       if (res.ok) {
         const data = await res.json();
         const leadsData = data.data || data;
@@ -347,13 +389,20 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
             meta: parseApplicationMeta(l),
           }));
         setApps(eduApps);
-      } else {
+        setLastSyncedAt(
+          new Date().toLocaleTimeString('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          })
+        );
+      } else if (!silent) {
         setApps([]);
       }
     } catch (e) {
-      setApps([]);
+      if (!silent) setApps([]);
     } finally {
-      setAppsLoading(false);
+      if (!silent) setAppsLoading(false);
     }
   };
 
@@ -1410,7 +1459,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                           className="pl-9 pr-3 py-2 rounded-xl text-xs border border-slate-200 bg-white/65 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
                         />
                       </div>
-                      <Button onClick={fetchLeads} variant="outline" size="sm" className="text-xs shrink-0">
+                      <Button onClick={() => fetchLeads(false)} variant="outline" size="sm" className="text-xs shrink-0">
                         Refresh
                       </Button>
                     </div>
@@ -1538,11 +1587,16 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                           className="pl-9 pr-3 py-2 rounded-xl text-xs border border-slate-200 bg-white/65 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
                         />
                       </div>
-                      <Button onClick={fetchApplications} variant="outline" size="sm" className="text-xs shrink-0">
+                      <Button onClick={() => fetchApplications(false)} variant="outline" size="sm" className="text-xs shrink-0">
                         Refresh
                       </Button>
                     </div>
                   </div>
+                  {lastSyncedAt && (
+                    <div className="text-[11px] text-slate-400 mb-3">
+                      Live auto-sync every 15s • Last synced at {lastSyncedAt}
+                    </div>
+                  )}
 
                   {/* Program Type Filter Pills */}
                   <div className="flex flex-wrap items-center gap-2 mb-6">
