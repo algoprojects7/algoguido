@@ -102,7 +102,7 @@ export default function AcademicProjectPage() {
               href="/industrial-training"
               className="text-sm font-semibold text-[#57534E] hover:text-[#1E242B] transition-colors"
             >
-              Explore
+              Industrial Training
             </Link>
             <button
               type="button"
@@ -142,6 +142,12 @@ export default function AcademicProjectPage() {
                 {item.label}
               </button>
             ))}
+            <Link
+              href="/industrial-training"
+              className="block px-3 py-2 rounded-xl text-sm font-semibold text-[#C25E1A] hover:bg-[#F7F3EB]"
+            >
+              Industrial Training
+            </Link>
             <button
               type="button"
               onClick={() => scrollToSection('apply')}
