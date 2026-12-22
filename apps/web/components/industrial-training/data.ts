@@ -8,7 +8,6 @@ export type TrackId =
   | 'ai-ml'
   | 'data-science'
   | 'fullstack-cloud'
-  | 'security-devops'
   | 'network-security'
   | 'civil-engineering';
 
@@ -138,17 +137,8 @@ export const TECH_TRACKS: TechTrack[] = [
     stack: ['Next.js 15', 'TypeScript', 'PostgreSQL', 'GCP & Docker'],
   },
   {
-    id: 'security-devops',
-    number: '04',
-    title: 'Cloud & Cyber Security',
-    formValue: 'Cloud & DevOps',
-    scope:
-      'Implement network traffic analysis, SIEM log monitoring, CI/CD automation, and cloud infrastructure hardening.',
-    stack: ['Wazuh & Suricata', 'Docker & Terraform', 'Linux Security', 'CI/CD'],
-  },
-  {
     id: 'network-security',
-    number: '05',
+    number: '04',
     title: 'Network Security and Cyber Analytics',
     formValue: 'Network Security and Cyber Analytics',
     scope:
@@ -157,7 +147,7 @@ export const TECH_TRACKS: TechTrack[] = [
   },
   {
     id: 'civil-engineering',
-    number: '06',
+    number: '05',
     title: 'Civil Engineering & Construction Works',
     formValue: 'Civil Engineering (Offcampus)',
     scope:

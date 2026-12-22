@@ -341,7 +341,6 @@ export default function EnrollmentForm({
                     <option value="AI & Machine Learning">AI &amp; Machine Learning</option>
                     <option value="Data Science & Analytics">Data Science &amp; Analytics</option>
                     <option value="Full-Stack Engineering">Full-Stack Engineering</option>
-                    <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
                     <option value="Network Security and Cyber Analytics">
                       Network Security and Cyber Analytics
                     </option>
