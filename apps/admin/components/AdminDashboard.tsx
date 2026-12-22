@@ -23,7 +23,8 @@ import {
   UserPlus,
   FileText,
   ExternalLink,
-  Download
+  Download,
+  RefreshCw
 } from 'lucide-react';
 import { motion as originalMotion, AnimatePresence } from 'framer-motion';
 const motion = originalMotion as any;
@@ -321,6 +322,9 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
         const data = await res.json();
         const leadsData = data.data || data;
         setLeads(leadsData);
+      } else if (res.status === 401) {
+        alert('Admin session expired. Please log in again.');
+        onLogout();
       } else if (!silent) {
         setLeads([]);
       }
@@ -396,6 +400,9 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
             second: '2-digit',
           })
         );
+      } else if (res.status === 401) {
+        alert('Admin session expired. Please log in again.');
+        onLogout();
       } else if (!silent) {
         setApps([]);
       }
@@ -1459,8 +1466,16 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                           className="pl-9 pr-3 py-2 rounded-xl text-xs border border-slate-200 bg-white/65 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
                         />
                       </div>
-                      <Button onClick={() => fetchLeads(false)} variant="outline" size="sm" className="text-xs shrink-0">
-                        Refresh
+                      <Button
+                        type="button"
+                        disabled={leadsLoading}
+                        onClick={() => fetchLeads(false)}
+                        variant="outline"
+                        size="sm"
+                        className="text-xs shrink-0 inline-flex items-center gap-1.5"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${leadsLoading ? 'animate-spin' : ''}`} />
+                        {leadsLoading ? 'Refreshing...' : 'Refresh'}
                       </Button>
                     </div>
                   </div>
@@ -1587,8 +1602,16 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                           className="pl-9 pr-3 py-2 rounded-xl text-xs border border-slate-200 bg-white/65 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
                         />
                       </div>
-                      <Button onClick={() => fetchApplications(false)} variant="outline" size="sm" className="text-xs shrink-0">
-                        Refresh
+                      <Button
+                        type="button"
+                        disabled={appsLoading}
+                        onClick={() => fetchApplications(false)}
+                        variant="outline"
+                        size="sm"
+                        className="text-xs shrink-0 inline-flex items-center gap-1.5"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${appsLoading ? 'animate-spin' : ''}`} />
+                        {appsLoading ? 'Refreshing...' : 'Refresh'}
                       </Button>
                     </div>
                   </div>
