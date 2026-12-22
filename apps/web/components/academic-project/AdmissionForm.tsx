@@ -14,15 +14,27 @@ import { PROJECT_DOMAINS, type DomainId } from './data';
 const motion = originalMotion as any;
 
 interface AdmissionFormProps {
-  selectedDomain: DomainId | 'all';
-  selectedTopic: string;
-  onClearTopic: () => void;
+  selectedDomain?: DomainId | 'all' | string;
+  selectedTopic?: string;
+  onClearTopic?: () => void;
+  defaultProgramType?: 'Academic Project' | 'Industrial Internship';
+  source?: 'ACADEMIC_PROJECT' | 'INDUSTRIAL_PORTAL';
+  sectionLabel?: string;
+  headingPrefix?: string;
+  headingHighlight?: string;
+  headingSuffix?: string;
 }
 
 export default function AdmissionForm({
-  selectedDomain,
-  selectedTopic,
+  selectedDomain = 'all',
+  selectedTopic = '',
   onClearTopic,
+  defaultProgramType = 'Academic Project',
+  source = 'ACADEMIC_PROJECT',
+  sectionLabel = '07. Admission Form',
+  headingPrefix = 'Submit your',
+  headingHighlight = 'Academic Project',
+  headingSuffix = 'application.',
 }: AdmissionFormProps) {
   const [formData, setFormData] = useState({
     fullName: '',
@@ -34,15 +46,22 @@ export default function AdmissionForm({
     course: '',
     semester: '3rd Year',
     department: '',
-    programType: 'Academic Project',
+    programType: defaultProgramType,
     coverLetter: '',
   });
+
+  React.useEffect(() => {
+    setFormData((prev) => ({ ...prev, programType: defaultProgramType }));
+  }, [defaultProgramType]);
 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [submittedRefId, setSubmittedRefId] = useState('');
 
   const selectedDomainObj = PROJECT_DOMAINS.find((d) => d.id === selectedDomain);
+  const preferredDomainLabel =
+    selectedDomainObj?.title ||
+    (selectedDomain && selectedDomain !== 'all' ? selectedDomain : '');
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -83,7 +102,7 @@ export default function AdmissionForm({
         `Course: ${formData.course.trim()}`,
         `Semester / Year: ${formData.semester}`,
         `Department / Specialization: ${formData.department.trim()}`,
-        `Preferred Domain: ${selectedDomainObj ? selectedDomainObj.title : 'Not specified'}`,
+        `Preferred Domain: ${preferredDomainLabel || 'Not specified'}`,
         `Selected Topic: ${selectedTopic || 'To be proposed / discussed'}`,
         `Cover Letter: ${formData.coverLetter.trim() || 'Not provided'}`,
       ].join('\n');
@@ -97,7 +116,7 @@ export default function AdmissionForm({
           phone: formattedPhone,
           company: formData.university.trim(),
           subject: `${formData.programType} Application - ${formData.course.trim()}`,
-          source: 'ACADEMIC_PROJECT',
+          source,
           message: structuredMessage,
         }),
       });
@@ -122,7 +141,7 @@ export default function AdmissionForm({
         course: '',
         semester: '3rd Year',
         department: '',
-        programType: 'Academic Project',
+        programType: defaultProgramType,
         coverLetter: '',
       });
     } catch (err: any) {
@@ -145,11 +164,12 @@ export default function AdmissionForm({
           className="text-center mb-10"
         >
           <span className="inline-block text-xs font-bold uppercase tracking-[0.18em] text-[#C25E1A] mb-3">
-            07. Admission Form
+            {sectionLabel}
           </span>
           <h2 className="text-3xl sm:text-4xl font-display font-bold text-[#1E242B] tracking-tight">
-            Submit your{' '}
-            <span className="text-[#C25E1A]">Academic Project</span> application.
+            {headingPrefix}{' '}
+            <span className="text-[#C25E1A]">{headingHighlight}</span>{' '}
+            {headingSuffix}
           </h2>
           <p className="mt-3 text-[#57534E] text-base max-w-2xl mx-auto leading-relaxed">
             Complete your academic details and submit your application for supervisor review.
@@ -164,17 +184,17 @@ export default function AdmissionForm({
           className="rounded-3xl bg-white border border-[#E8E0D0] p-6 sm:p-10 shadow-[0_20px_60px_rgba(30,36,43,0.06)]"
         >
           {/* Selected Domain / Topic Banner */}
-          {(selectedDomainObj || selectedTopic) && (
+          {(preferredDomainLabel || selectedTopic) && (
             <div className="mb-7 p-4 rounded-2xl bg-[#FDFBF7] border border-[#E8E0D0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
                 <Sparkles className="w-4 h-4 text-[#C25E1A] shrink-0 mt-0.5" />
                 <div className="text-xs text-[#1E242B]">
-                  {selectedDomainObj && (
+                  {preferredDomainLabel && (
                     <div>
                       <span className="font-bold text-[#8C7A65] uppercase tracking-wider">
                         Preferred Domain:{' '}
                       </span>
-                      <span className="font-semibold">{selectedDomainObj.title}</span>
+                      <span className="font-semibold">{preferredDomainLabel}</span>
                     </div>
                   )}
                   {selectedTopic && (
@@ -187,7 +207,7 @@ export default function AdmissionForm({
                   )}
                 </div>
               </div>
-              {selectedTopic && (
+              {selectedTopic && onClearTopic && (
                 <button
                   type="button"
                   onClick={onClearTopic}

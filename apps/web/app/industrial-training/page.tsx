@@ -15,7 +15,7 @@ import {
 import ProgramPathways from '@/components/industrial-training/ProgramPathways';
 import TrackCards from '@/components/industrial-training/TrackCards';
 import FeeCalculator from '@/components/industrial-training/FeeCalculator';
-import EnrollmentForm from '@/components/industrial-training/EnrollmentForm';
+import AdmissionForm from '@/components/academic-project/AdmissionForm';
 import {
   FAQ_DATA,
   PROGRAM_PATHWAYS,
@@ -354,10 +354,19 @@ export default function IndustrialTrainingPage() {
         onApplyRecommendation={handleApplyRecommendation}
       />
 
-      {/* Enrollment Form */}
-      <EnrollmentForm
-        selectedProgramType={activePathwayObj.programValue}
-        selectedTrack={selectedTrack}
+      {/* Admission Form (Unified with /academic-project) */}
+      <AdmissionForm
+        selectedDomain={selectedTrack}
+        defaultProgramType={
+          activePathwayObj.programValue === 'Academic Project'
+            ? 'Academic Project'
+            : 'Industrial Internship'
+        }
+        source="INDUSTRIAL_PORTAL"
+        sectionLabel="04. Admission Form"
+        headingPrefix="Apply for"
+        headingHighlight="Industrial Training & Internships"
+        headingSuffix=""
       />
 
       {/* FAQ Accordion */}
