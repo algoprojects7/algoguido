@@ -314,7 +314,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
       course: extract('Course'),
       semester: extract('Semester / Year'),
       department: extract('Department / Specialization'),
-      preferredDomain: extract('Preferred Domain'),
+      preferredDomain: extract('Preferred Domain') || extract('Preferred Track'),
       selectedTopic: extract('Selected Topic'),
       hodLetterUrl: extract('HoD Forwarding Letter PDF'),
       hodFileName: extract('HoD Letter File Name'),
@@ -1585,7 +1585,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                             <th className="pb-3 w-[190px]">University &amp; Dept</th>
                             <th className="pb-3 w-[150px]">Program Type</th>
                             <th className="pb-3 w-[180px]">Domain / Topic</th>
-                            <th className="pb-3 w-[110px]">HoD Letter</th>
+                            <th className="pb-3 w-[130px]">Applied Date</th>
                             <th className="pb-3 text-center">Score &amp; Stage</th>
                             <th className="pb-3 text-right w-[140px]">Actions</th>
                           </tr>
@@ -1654,16 +1654,22 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                                   )}
                                 </td>
                                 <td className="py-3.5 pr-2">
-                                  {a.meta?.hodLetterUrl ? (
-                                    <a
-                                      href={a.meta.hodLetterUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-[10px] font-bold transition-colors"
-                                    >
-                                      <FileText className="w-3 h-3" />
-                                      View PDF
-                                    </a>
+                                  {a.createdAt ? (
+                                    <div>
+                                      <div className="font-semibold text-slate-700">
+                                        {new Date(a.createdAt).toLocaleDateString('en-IN', {
+                                          day: '2-digit',
+                                          month: 'short',
+                                          year: 'numeric',
+                                        })}
+                                      </div>
+                                      <div className="text-[10px] text-slate-400 mt-0.5">
+                                        {new Date(a.createdAt).toLocaleTimeString('en-IN', {
+                                          hour: '2-digit',
+                                          minute: '2-digit',
+                                        })}
+                                      </div>
+                                    </div>
                                   ) : (
                                     <span className="text-[10px] text-slate-400">—</span>
                                   )}
