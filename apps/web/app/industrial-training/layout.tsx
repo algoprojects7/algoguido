@@ -1,30 +1,42 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Industrial Training, Professional Training & Paid Internships | Algoguido Technologies',
-  description: 'Apply for paid internships, industry-focused professional training, and university-aligned summer/winter projects at Algoguido Technologies.',
+  title: 'Industrial Training & Internships in Guwahati & Northeast India | Algoguido',
+  description:
+    'Join paid industrial training and internships in Guwahati, Shillong & West Bengal. Gain real engineering skills – apply now for fast-track careers!',
+  keywords: [
+    'Industrial Training & Internships',
+    'Industrial Training in Guwahati',
+    'Internships in Guwahati',
+    'Internships in Shillong',
+    'Industrial Training West Bengal',
+    'Northeast India',
+    'Algoguido Technologies',
+  ],
   alternates: {
     canonical: '/industrial-training',
   },
   openGraph: {
-    title: 'Industrial Training & Paid Developer Internships | Algoguido Technologies',
-    description: 'Build real production code with senior mentors. Apply for paid online internships and professional training courses at Algoguido.',
+    title: 'Industrial Training & Internships in Guwahati & Northeast India | Algoguido',
+    description:
+      'Join paid industrial training and internships in Guwahati, Shillong & West Bengal. Gain real engineering skills – apply now for fast-track careers!',
     url: 'https://algoguido.com/industrial-training',
     type: 'website',
     images: [
       {
-        url: '/hero-image.png',
+        url: '/academic-hero.jpg',
         width: 1200,
-        height: 630,
-        alt: 'Algoguido Technologies Developer Training Program',
+        height: 900,
+        alt: 'Industrial Training & Internships in Guwahati & Northeast India | Algoguido',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Industrial Training & Developer Internships | Algoguido Technologies',
-    description: 'Work on live environments, get daily code reviews, and earn verifiable certificates.',
-    images: ['/hero-image.png'],
+    title: 'Industrial Training & Internships in Guwahati & Northeast India | Algoguido',
+    description:
+      'Join paid industrial training and internships in Guwahati, Shillong & West Bengal. Gain real engineering skills – apply now for fast-track careers!',
+    images: ['/academic-hero.jpg'],
   },
 };
 
