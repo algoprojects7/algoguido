@@ -28,17 +28,26 @@ export class LeadsService {
       name: lead.name,
       email: lead.email,
       phone: lead.phone,
-      university: extract('University / College') || lead.company,
+      university:
+        extract('University / College') ||
+        extract('Organization/Institution') ||
+        lead.company,
       gender: extract('Gender'),
       course: extract('Course'),
-      semester: extract('Semester / Year'),
+      semester: extract('Semester / Year') || extract('Current Status'),
       department: extract('Department / Specialization'),
-      programType: extract('Program Type') || 'Academic Project',
-      preferredDomain: extract('Preferred Domain'),
+      programType:
+        extract('Program Type') ||
+        extract('Program') ||
+        (lead.source === 'INDUSTRIAL_PORTAL'
+          ? 'Industrial Internship'
+          : 'Academic Project'),
+      preferredDomain: extract('Preferred Domain') || extract('Preferred Track'),
       selectedTopic: extract('Selected Topic'),
+      profileLink: extract('GitHub/LinkedIn/Portfolio'),
       hodLetterUrl: extract('HoD Forwarding Letter PDF'),
       hodFileName: extract('HoD Letter File Name'),
-      coverLetter: extract('Cover Letter'),
+      coverLetter: extract('Cover Letter') || extract('Details/Notes'),
       stage: lead.stage,
       score: lead.score,
       source: lead.source,
@@ -58,7 +67,7 @@ export class LeadsService {
   ) {
     const skip = (query.page - 1) * query.limit;
     const where: any = {
-      source: 'ACADEMIC_PROJECT',
+      source: { in: ['ACADEMIC_PROJECT', 'INDUSTRIAL_PORTAL'] },
       ...(filters?.stage && { stage: filters.stage }),
       ...(query.search && {
         OR: [
@@ -114,7 +123,7 @@ export class LeadsService {
    */
   async findOneAcademicProject(id: string) {
     const lead = await this.prisma.lead.findFirst({
-      where: { id, source: 'ACADEMIC_PROJECT' },
+      where: { id, source: { in: ['ACADEMIC_PROJECT', 'INDUSTRIAL_PORTAL'] } },
       include: {
         notes: {
           orderBy: { createdAt: 'desc' },
