@@ -16,7 +16,7 @@ import { PROJECT_DOMAINS, type DomainId } from './data';
 
 const motion = originalMotion as any;
 
-const MAX_PDF_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_PDF_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB (stays under Vercel 4.5 MB limit)
 
 interface AdmissionFormProps {
   selectedDomain: DomainId | 'all';
@@ -74,7 +74,7 @@ export default function AdmissionForm({
     }
 
     if (file.size > MAX_PDF_SIZE_BYTES) {
-      setFileError('File size must not exceed 5 MB.');
+      setFileError('File size must not exceed 3 MB.');
       return;
     }
 
@@ -167,8 +167,11 @@ export default function AdmissionForm({
       });
 
       if (!leadRes.ok) {
+        if (leadRes.status === 413) {
+          throw new Error('Attached PDF is too large. Please upload a PDF under 3 MB.');
+        }
         const errData = await leadRes.json().catch(() => ({}));
-        throw new Error(errData.message || 'Failed to submit application.');
+        throw new Error(errData.message || `Failed to submit application (HTTP ${leadRes.status}).`);
       }
 
       const created = await leadRes.json();
@@ -465,7 +468,7 @@ export default function AdmissionForm({
               <div className="flex flex-col gap-2">
                 <label className="text-xs font-bold text-[#4B5563] tracking-wide uppercase">
                   Forwarding letter signed by HoD *{' '}
-                  <span className="text-[#8C7A65] font-normal normal-case">(PDF only, max 5 MB)</span>
+                  <span className="text-[#8C7A65] font-normal normal-case">(PDF only, max 3 MB)</span>
                 </label>
 
                 <input

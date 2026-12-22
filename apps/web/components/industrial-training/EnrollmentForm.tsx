@@ -14,7 +14,7 @@ import {
 
 const motion = originalMotion as any;
 
-const MAX_PDF_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_PDF_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB (stays under Vercel 4.5 MB limit)
 
 interface EnrollmentFormProps {
   selectedProgramType: string;
@@ -75,7 +75,7 @@ export default function EnrollmentForm({
       return;
     }
     if (file.size > MAX_PDF_SIZE_BYTES) {
-      setFileError('File size must not exceed 5 MB.');
+      setFileError('File size must not exceed 3 MB.');
       return;
     }
     setHodFile(file);
@@ -141,7 +141,11 @@ export default function EnrollmentForm({
       });
 
       if (!res.ok) {
-        throw new Error('Failed to submit application. Please try again.');
+        if (res.status === 413) {
+          throw new Error('Attached PDF is too large. Please upload a PDF under 3 MB.');
+        }
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `Failed to submit application (HTTP ${res.status}). Please try again.`);
       }
 
       setFormStatus('success');
@@ -371,7 +375,7 @@ export default function EnrollmentForm({
                 <label className="text-xs font-bold text-[#4B5563] uppercase tracking-wide">
                   Forwarding letter signed by HoD{' '}
                   <span className="text-[#8C7A65] font-normal normal-case">
-                    (optional for internship, PDF max 5 MB)
+                    (optional for internship, PDF max 3 MB)
                   </span>
                 </label>
                 <input
