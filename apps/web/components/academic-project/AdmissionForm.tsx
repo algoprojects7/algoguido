@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion as originalMotion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -54,9 +54,16 @@ export default function AdmissionForm({
     setFormData((prev) => ({ ...prev, programType: defaultProgramType }));
   }, [defaultProgramType]);
 
+  const formCardRef = useRef<HTMLDivElement | null>(null);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [submittedRefId, setSubmittedRefId] = useState('');
+
+  useEffect(() => {
+    if (status === 'success' && formCardRef.current) {
+      formCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [status]);
 
   const selectedDomainObj = PROJECT_DOMAINS.find((d) => d.id === selectedDomain);
   const preferredDomainLabel =
@@ -177,6 +184,7 @@ export default function AdmissionForm({
         </motion.div>
 
         <motion.div
+          ref={formCardRef}
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
@@ -228,7 +236,7 @@ export default function AdmissionForm({
                 Application Submitted Successfully
               </h3>
               <p className="text-sm text-[#57534E] max-w-md mx-auto leading-relaxed">
-                Thank you for applying to Algoguido Technologies. Our academic coordinator and project supervisor will review your proposal and HoD forwarding letter shortly.
+                Thank you for applying to Algoguido Technologies. Our academic coordinator and project supervisor will review your application and get back to you shortly.
               </p>
               {submittedRefId && (
                 <p className="text-xs font-mono text-[#8C7A65]">
