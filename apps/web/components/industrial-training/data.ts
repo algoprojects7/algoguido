@@ -50,7 +50,7 @@ export const PROGRAM_PATHWAYS: ProgramPathway[] = [
       'A structured, fee-based industry internship where you work on real production codebases, enterprise SaaS modules, and client platforms. Students invest in their career growth — Algoguido provides the professional environment, mentorship, and verifiable certification.',
     features: [
       'Program fee: ₹8,000 – ₹15,000 one-time (based on track & duration).',
-      'Production contributions: Write code, design databases, deploy services to Google Cloud.',
+      'Production Contributions: Develop and test application code, design and manage databases, integrate APIs, leverage Kaggle GPU resources for AI/ML model training and experimentation, and deploy applications and services to cloud/VPS platforms such as Hostinger and Vercel.',
       'Mentorship: Daily virtual standups and pull-request code reviews with senior engineers.',
       'Placement support: Letter of Recommendation + LinkedIn endorsement from Algoguido.',
     ],
