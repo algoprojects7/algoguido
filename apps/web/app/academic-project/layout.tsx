@@ -1,16 +1,26 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Academic Project Program & Topic Selection Guidelines | Algoguido Technologies',
+  title: 'Academic Project Development Services in Guwahati & Northeast India | Algoguido',
   description:
-    'Explore project domains, 60+ suggested academic project topics, approval workflow, deliverables, and apply online with your HoD forwarding letter at Algoguido Technologies.',
+    'Get expert guidance on academic project topics, domains, approval workflow, and deliverables. Apply now and boost your career. Contact us today!',
+  keywords: [
+    'Academic Project Development Services',
+    'Academic Projects in Guwahati',
+    'Engineering Projects',
+    'MCA Projects',
+    'BTech Projects',
+    'Academic Internship',
+    'Algoguido Technologies',
+    'Northeast India',
+  ],
   alternates: {
     canonical: '/academic-project',
   },
   openGraph: {
-    title: 'Academic Project Program | Algoguido Technologies Private Limited',
+    title: 'Academic Project Development Services in Guwahati & Northeast India | Algoguido',
     description:
-      'Data Science, AI & Machine Learning, Network Security, and Web Technologies academic projects with supervisor approval and technical documentation.',
+      'Get expert guidance on academic project topics, domains, approval workflow, and deliverables. Apply now and boost your career. Contact us today!',
     url: 'https://algoguido.com/academic-project',
     type: 'website',
     images: [
@@ -18,9 +28,16 @@ export const metadata: Metadata = {
         url: '/academic-hero.jpg',
         width: 1200,
         height: 900,
-        alt: 'Algoguido Technologies Academic Project Program',
+        alt: 'Academic Project Development Services in Guwahati & Northeast India | Algoguido',
       },
     ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Academic Project Development Services in Guwahati & Northeast India | Algoguido',
+    description:
+      'Get expert guidance on academic project topics, domains, approval workflow, and deliverables. Apply now and boost your career. Contact us today!',
+    images: ['/academic-hero.jpg'],
   },
 };
 
@@ -42,9 +59,9 @@ export default function AcademicProjectLayout({
       {
         '@type': 'Course',
         '@id': 'https://algoguido.com/academic-project/#program',
-        name: 'Academic Project & Industrial Internship Program',
+        name: 'Academic Project Development Services & Academic Internship',
         description:
-          'Structured academic project program covering Data Science & Analytics, Artificial Intelligence & Machine Learning, Network Security & Cyber Analytics, and Web Technologies.',
+          'Academic Project Development Services in Guwahati & Northeast India for Engineering, BTech, and MCA projects across Data Science, AI & Machine Learning, Network Security, and Web Technologies.',
         provider: {
           '@id': 'https://algoguido.com/#organization',
         },
