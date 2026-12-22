@@ -1,20 +1,15 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { motion as originalMotion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { motion as originalMotion } from 'framer-motion';
 import {
   Send,
   Loader2,
   CheckCircle2,
   AlertCircle,
-  Upload,
-  FileText,
-  X,
 } from 'lucide-react';
 
 const motion = originalMotion as any;
-
-const MAX_PDF_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 interface EnrollmentFormProps {
   selectedProgramType: string;
@@ -25,8 +20,6 @@ export default function EnrollmentForm({
   selectedProgramType,
   selectedTrack,
 }: EnrollmentFormProps) {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -40,18 +33,8 @@ export default function EnrollmentForm({
     message: '',
   });
 
-  const [hodFile, setHodFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState('');
-  const [flashAlert, setFlashAlert] = useState<string | null>(null);
   const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
-
-  const triggerFlashAlert = (msg: string) => {
-    setFlashAlert(msg);
-    setTimeout(() => {
-      setFlashAlert((prev) => (prev === msg ? null : prev));
-    }, 6000);
-  };
 
   useEffect(() => {
     if (selectedProgramType) {
@@ -72,40 +55,9 @@ export default function EnrollmentForm({
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileSelect = (file: File | undefined | null) => {
-    if (!file) return;
-    setFileError('');
-
-    const isPdf =
-      file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-    if (!isPdf) {
-      const msg = 'Only PDF files (.pdf) are accepted.';
-      setFileError(msg);
-      triggerFlashAlert(msg);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
-    }
-    if (file.size > MAX_PDF_SIZE_BYTES) {
-      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-      const msg = `Selected PDF (${sizeMb} MB) exceeds the 10 MB maximum size limit. Please compress or choose a smaller PDF.`;
-      setFileError(msg);
-      triggerFlashAlert(msg);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
-    }
-    setHodFile(file);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
-
-    if (fileError) {
-      setFormStatus('error');
-      setErrorMessage(fileError);
-      triggerFlashAlert(fileError);
-      return;
-    }
 
     if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim()) {
       setFormStatus('error');
@@ -116,25 +68,6 @@ export default function EnrollmentForm({
     setFormStatus('submitting');
 
     try {
-      let hodLetterUrl = '';
-      if (hodFile) {
-        const uploadBody = new FormData();
-        uploadBody.append('file', hodFile);
-        const uploadRes = await fetch('/api/uploads?type=pdf', {
-          method: 'POST',
-          body: uploadBody,
-        });
-        if (!uploadRes.ok) {
-          if (uploadRes.status === 413) {
-            throw new Error('PDF exceeds Vercel 4.5 MB serverless upload limit. Please upload a smaller PDF or configure BLOB_READ_WRITE_TOKEN.');
-          }
-          const errData = await uploadRes.json().catch(() => ({}));
-          throw new Error(errData.message || 'Failed to upload HoD Forwarding Letter PDF.');
-        }
-        const uploadResult = await uploadRes.json();
-        hodLetterUrl = uploadResult.url || '';
-      }
-
       const messageContent = [
         '=== Industrial/Professional Training & Internship Application ===',
         `Program Type: ${formData.program}`,
@@ -142,12 +75,6 @@ export default function EnrollmentForm({
         `Current Status: ${formData.status}`,
         `University / College: ${formData.organization.trim() || 'Not provided'}`,
         `GitHub/LinkedIn/Portfolio: ${formData.profileLink.trim() || 'Not provided'}`,
-        ...(hodLetterUrl
-          ? [
-              `HoD Forwarding Letter PDF: ${hodLetterUrl}`,
-              `HoD Letter File Name: ${hodFile?.name || 'document.pdf'}`,
-            ]
-          : []),
         `Details/Notes: ${formData.message.trim() || 'None'}`,
       ].join('\n');
 
@@ -166,9 +93,6 @@ export default function EnrollmentForm({
       });
 
       if (!res.ok) {
-        if (res.status === 413) {
-          throw new Error('PDF payload exceeds Vercel 4.5 MB serverless limit (set BLOB_READ_WRITE_TOKEN on API or use a smaller PDF).');
-        }
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.message || `Failed to submit application (HTTP ${res.status}). Please try again.`);
       }
@@ -186,8 +110,6 @@ export default function EnrollmentForm({
         profileLink: '',
         message: '',
       });
-      setHodFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err: any) {
       setFormStatus('error');
       setErrorMessage(err.message || 'Something went wrong. Please try again.');
@@ -196,35 +118,6 @@ export default function EnrollmentForm({
 
   return (
     <section id="apply" className="py-20 px-4 sm:px-6 lg:px-8 bg-[#FDFBF7]">
-      <AnimatePresence>
-        {flashAlert && (
-          <motion.div
-            role="alert"
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: [1, 1.02, 1, 1.02, 1],
-            }}
-            exit={{ opacity: 0, y: -16, scale: 0.95 }}
-            transition={{ duration: 0.55 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-lg rounded-2xl bg-red-600 text-white px-5 py-4 shadow-2xl border-2 border-red-200 flex items-start gap-3"
-          >
-            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 animate-pulse" />
-            <div className="text-xs sm:text-sm font-bold leading-snug flex-grow">
-              {flashAlert}
-            </div>
-            <button
-              type="button"
-              onClick={() => setFlashAlert(null)}
-              className="p-1 rounded-lg hover:bg-red-700 transition-colors shrink-0"
-              aria-label="Dismiss alert"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -422,72 +315,6 @@ export default function EnrollmentForm({
                   placeholder="https://github.com/username"
                   className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3 text-sm text-[#1E242B] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#C25E1A]/30 focus:border-[#C25E1A]"
                 />
-              </div>
-
-              {/* Optional HoD Forwarding Letter PDF */}
-              <div className="flex flex-col gap-2">
-                <label className="text-xs font-bold text-[#4B5563] uppercase tracking-wide">
-                  Forwarding letter signed by HoD{' '}
-                  <span className="text-[#8C7A65] font-normal normal-case">
-                    (optional for internship, PDF max 10 MB)
-                  </span>
-                </label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".pdf,application/pdf"
-                  onChange={(e) => handleFileSelect(e.target.files?.[0])}
-                  className="hidden"
-                />
-                {!hodFile ? (
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="rounded-2xl border border-dashed border-[#D6C9B2] bg-[#FAFBFD] hover:border-[#C25E1A] hover:bg-[#FDFBF7] px-4 py-4 text-left flex items-center gap-3 transition-colors"
-                  >
-                    <Upload className="w-5 h-5 text-[#C25E1A] shrink-0" />
-                    <div>
-                      <div className="text-xs font-semibold text-[#1E242B]">
-                        Attach HoD Forwarding Letter (.pdf)
-                      </div>
-                      <div className="text-[11px] text-[#8C7A65]">
-                        Recommended if applying for university-aligned industrial project credit
-                      </div>
-                    </div>
-                  </button>
-                ) : (
-                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E8E0D0] bg-[#FDFBF7] px-4 py-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <FileText className="w-5 h-5 text-[#C25E1A] shrink-0" />
-                      <span className="text-xs font-semibold text-[#1E242B] truncate">
-                        {hodFile.name}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHodFile(null);
-                        setFileError('');
-                        if (fileInputRef.current) fileInputRef.current.value = '';
-                      }}
-                      className="p-1 rounded-lg text-[#57534E] hover:text-red-600"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-                {fileError && (
-                  <motion.div
-                    role="alert"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: [0.4, 1, 0.5, 1] }}
-                    transition={{ duration: 0.6 }}
-                    className="p-3 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-700 flex items-center gap-2 mt-1"
-                  >
-                    <AlertCircle className="w-4 h-4 shrink-0 animate-pulse" />
-                    <span>{fileError}</span>
-                  </motion.div>
-                )}
               </div>
 
               <div className="flex flex-col gap-2">

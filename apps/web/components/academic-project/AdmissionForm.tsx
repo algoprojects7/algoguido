@@ -1,11 +1,8 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import { motion as originalMotion, AnimatePresence } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion as originalMotion } from 'framer-motion';
 import {
-  Upload,
-  FileText,
-  X,
   CheckCircle2,
   AlertCircle,
   Send,
@@ -15,8 +12,6 @@ import {
 import { PROJECT_DOMAINS, type DomainId } from './data';
 
 const motion = originalMotion as any;
-
-const MAX_PDF_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 interface AdmissionFormProps {
   selectedDomain: DomainId | 'all';
@@ -29,8 +24,6 @@ export default function AdmissionForm({
   selectedTopic,
   onClearTopic,
 }: AdmissionFormProps) {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
   const [formData, setFormData] = useState({
     fullName: '',
     gender: 'Male',
@@ -45,18 +38,6 @@ export default function AdmissionForm({
     coverLetter: '',
   });
 
-  const [hodFile, setHodFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState('');
-  const [flashAlert, setFlashAlert] = useState<string | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-
-  const triggerFlashAlert = (msg: string) => {
-    setFlashAlert(msg);
-    setTimeout(() => {
-      setFlashAlert((prev) => (prev === msg ? null : prev));
-    }, 6000);
-  };
-
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [submittedRefId, setSubmittedRefId] = useState('');
@@ -68,39 +49,6 @@ export default function AdmissionForm({
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const validateAndSetFile = (file: File | undefined | null) => {
-    if (!file) return;
-    setFileError('');
-
-    const isPdfMime = file.type === 'application/pdf';
-    const isPdfExt = file.name.toLowerCase().endsWith('.pdf');
-    if (!isPdfMime && !isPdfExt) {
-      const msg = 'Only PDF files (.pdf) are accepted for the HoD Forwarding Letter.';
-      setFileError(msg);
-      triggerFlashAlert(msg);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
-    }
-
-    if (file.size > MAX_PDF_SIZE_BYTES) {
-      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-      const msg = `Selected PDF (${sizeMb} MB) exceeds the 10 MB maximum size limit. Please compress or choose a smaller PDF.`;
-      setFileError(msg);
-      triggerFlashAlert(msg);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
-    }
-
-    setHodFile(file);
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const droppedFile = e.dataTransfer.files?.[0];
-    validateAndSetFile(droppedFile);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -120,37 +68,9 @@ export default function AdmissionForm({
       return;
     }
 
-    if (!hodFile) {
-      setStatus('error');
-      setFileError('Please upload the Forwarding letter signed by HoD in PDF format.');
-      setErrorMessage('Forwarding letter signed by HoD (PDF) is required.');
-      return;
-    }
-
     setStatus('submitting');
 
     try {
-      // 1. Upload HoD Forwarding Letter PDF to /api/uploads
-      const uploadBody = new FormData();
-      uploadBody.append('file', hodFile);
-
-      const uploadRes = await fetch('/api/uploads?type=pdf', {
-        method: 'POST',
-        body: uploadBody,
-      });
-
-      if (!uploadRes.ok) {
-        if (uploadRes.status === 413) {
-          throw new Error('PDF exceeds Vercel 4.5 MB serverless upload limit. Please upload a smaller PDF or configure BLOB_READ_WRITE_TOKEN.');
-        }
-        const errData = await uploadRes.json().catch(() => ({}));
-        throw new Error(errData.message || 'Failed to upload HoD Forwarding Letter PDF.');
-      }
-
-      const uploadResult = await uploadRes.json();
-      const hodLetterUrl: string = uploadResult.url || '';
-
-      // 2. Submit structured application to /api/leads
       const formattedPhone = formData.phone.trim()
         ? `${formData.countryCode} ${formData.phone.trim()}`
         : undefined;
@@ -165,8 +85,6 @@ export default function AdmissionForm({
         `Department / Specialization: ${formData.department.trim()}`,
         `Preferred Domain: ${selectedDomainObj ? selectedDomainObj.title : 'Not specified'}`,
         `Selected Topic: ${selectedTopic || 'To be proposed / discussed'}`,
-        `HoD Forwarding Letter PDF: ${hodLetterUrl}`,
-        `HoD Letter File Name: ${hodFile.name}`,
         `Cover Letter: ${formData.coverLetter.trim() || 'Not provided'}`,
       ].join('\n');
 
@@ -185,9 +103,6 @@ export default function AdmissionForm({
       });
 
       if (!leadRes.ok) {
-        if (leadRes.status === 413) {
-          throw new Error('PDF payload exceeds Vercel 4.5 MB serverless limit (set BLOB_READ_WRITE_TOKEN on API or use a smaller PDF).');
-        }
         const errData = await leadRes.json().catch(() => ({}));
         throw new Error(errData.message || `Failed to submit application (HTTP ${leadRes.status}).`);
       }
@@ -210,8 +125,6 @@ export default function AdmissionForm({
         programType: 'Academic Project',
         coverLetter: '',
       });
-      setHodFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err: any) {
       setStatus('error');
       setErrorMessage(err?.message || 'Failed to submit application. Please try again.');
@@ -223,35 +136,6 @@ export default function AdmissionForm({
       id="apply"
       className="py-20 px-4 sm:px-6 lg:px-8 bg-[#F7F3EB] border-t border-[#E8E0D0]"
     >
-      <AnimatePresence>
-        {flashAlert && (
-          <motion.div
-            role="alert"
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: [1, 1.02, 1, 1.02, 1],
-            }}
-            exit={{ opacity: 0, y: -16, scale: 0.95 }}
-            transition={{ duration: 0.55 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-lg rounded-2xl bg-red-600 text-white px-5 py-4 shadow-2xl border-2 border-red-200 flex items-start gap-3"
-          >
-            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 animate-pulse" />
-            <div className="text-xs sm:text-sm font-bold leading-snug flex-grow">
-              {flashAlert}
-            </div>
-            <button
-              type="button"
-              onClick={() => setFlashAlert(null)}
-              className="p-1 rounded-lg hover:bg-red-700 transition-colors shrink-0"
-              aria-label="Dismiss alert"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -268,7 +152,7 @@ export default function AdmissionForm({
             <span className="text-[#C25E1A]">Academic Project</span> application.
           </h2>
           <p className="mt-3 text-[#57534E] text-base max-w-2xl mx-auto leading-relaxed">
-            Complete your academic details, attach your HoD-signed forwarding letter in PDF format, and submit for supervisor review.
+            Complete your academic details and submit your application for supervisor review.
           </p>
         </motion.div>
 
@@ -511,89 +395,7 @@ export default function AdmissionForm({
                 </select>
               </div>
 
-              {/* Row 6: Forwarding letter signed by HoD (PDF Upload) */}
-              <div className="flex flex-col gap-2">
-                <label className="text-xs font-bold text-[#4B5563] tracking-wide uppercase">
-                  Forwarding letter signed by HoD *{' '}
-                  <span className="text-[#8C7A65] font-normal normal-case">(PDF only, max 10 MB)</span>
-                </label>
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".pdf,application/pdf"
-                  onChange={(e) => validateAndSetFile(e.target.files?.[0])}
-                  className="hidden"
-                />
-
-                {!hodFile ? (
-                  <div
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      setIsDragging(true);
-                    }}
-                    onDragLeave={() => setIsDragging(false)}
-                    onDrop={handleDrop}
-                    onClick={() => fileInputRef.current?.click()}
-                    className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition-all ${
-                      isDragging
-                        ? 'border-[#C25E1A] bg-amber-50/50'
-                        : 'border-[#D6C9B2] bg-[#FAFBFD] hover:border-[#C25E1A] hover:bg-[#FDFBF7]'
-                    }`}
-                  >
-                    <Upload className="w-7 h-7 text-[#C25E1A] mx-auto mb-2" />
-                    <p className="text-sm font-semibold text-[#1E242B]">
-                      Click to upload or drag &amp; drop PDF
-                    </p>
-                    <p className="text-xs text-[#8C7A65] mt-1">
-                      Official forwarding letter signed by Head of Department (.pdf)
-                    </p>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E8E0D0] bg-[#FDFBF7] px-4 py-3.5">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-[#C25E1A] flex items-center justify-center shrink-0">
-                        <FileText className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#1E242B] truncate">
-                          {hodFile.name}
-                        </p>
-                        <p className="text-xs text-[#8C7A65]">
-                          {(hodFile.size / 1024).toFixed(1)} KB • PDF Document
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHodFile(null);
-                        setFileError('');
-                        if (fileInputRef.current) fileInputRef.current.value = '';
-                      }}
-                      className="p-1.5 rounded-lg text-[#57534E] hover:text-red-600 hover:bg-red-50 transition-colors"
-                      title="Remove PDF"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-
-                {fileError && (
-                  <motion.div
-                    role="alert"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: [0.4, 1, 0.5, 1] }}
-                    transition={{ duration: 0.6 }}
-                    className="p-3 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-700 flex items-center gap-2 mt-1"
-                  >
-                    <AlertCircle className="w-4 h-4 shrink-0 animate-pulse" />
-                    <span>{fileError}</span>
-                  </motion.div>
-                )}
-              </div>
-
-              {/* Row 7: Cover Letter (optional) */}
+              {/* Row 6: Cover Letter (optional) */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-[#4B5563] tracking-wide uppercase">
