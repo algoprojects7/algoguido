@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion as originalMotion } from 'framer-motion';
+import { motion as originalMotion, AnimatePresence } from 'framer-motion';
 import {
   Send,
   Loader2,
@@ -42,8 +42,16 @@ export default function EnrollmentForm({
 
   const [hodFile, setHodFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState('');
+  const [flashAlert, setFlashAlert] = useState<string | null>(null);
   const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+
+  const triggerFlashAlert = (msg: string) => {
+    setFlashAlert(msg);
+    setTimeout(() => {
+      setFlashAlert((prev) => (prev === msg ? null : prev));
+    }, 6000);
+  };
 
   useEffect(() => {
     if (selectedProgramType) {
@@ -71,11 +79,18 @@ export default function EnrollmentForm({
     const isPdf =
       file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
-      setFileError('Only PDF files (.pdf) are accepted.');
+      const msg = 'Only PDF files (.pdf) are accepted.';
+      setFileError(msg);
+      triggerFlashAlert(msg);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
     if (file.size > MAX_PDF_SIZE_BYTES) {
-      setFileError('File size must not exceed 3 MB.');
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      const msg = `Selected PDF (${sizeMb} MB) exceeds the 3 MB maximum size limit. Please compress or choose a smaller PDF.`;
+      setFileError(msg);
+      triggerFlashAlert(msg);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
     setHodFile(file);
@@ -84,6 +99,13 @@ export default function EnrollmentForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
+
+    if (fileError) {
+      setFormStatus('error');
+      setErrorMessage(fileError);
+      triggerFlashAlert(fileError);
+      return;
+    }
 
     if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim()) {
       setFormStatus('error');
@@ -171,6 +193,35 @@ export default function EnrollmentForm({
 
   return (
     <section id="apply" className="py-20 px-4 sm:px-6 lg:px-8 bg-[#FDFBF7]">
+      <AnimatePresence>
+        {flashAlert && (
+          <motion.div
+            role="alert"
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: [1, 1.02, 1, 1.02, 1],
+            }}
+            exit={{ opacity: 0, y: -16, scale: 0.95 }}
+            transition={{ duration: 0.55 }}
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-lg rounded-2xl bg-red-600 text-white px-5 py-4 shadow-2xl border-2 border-red-200 flex items-start gap-3"
+          >
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 animate-pulse" />
+            <div className="text-xs sm:text-sm font-bold leading-snug flex-grow">
+              {flashAlert}
+            </div>
+            <button
+              type="button"
+              onClick={() => setFlashAlert(null)}
+              className="p-1 rounded-lg hover:bg-red-700 transition-colors shrink-0"
+              aria-label="Dismiss alert"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -423,7 +474,16 @@ export default function EnrollmentForm({
                   </div>
                 )}
                 {fileError && (
-                  <p className="text-xs font-semibold text-red-600">{fileError}</p>
+                  <motion.div
+                    role="alert"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: [0.4, 1, 0.5, 1] }}
+                    transition={{ duration: 0.6 }}
+                    className="p-3 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-700 flex items-center gap-2 mt-1"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 animate-pulse" />
+                    <span>{fileError}</span>
+                  </motion.div>
                 )}
               </div>
 

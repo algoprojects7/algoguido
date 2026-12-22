@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { motion as originalMotion } from 'framer-motion';
+import { motion as originalMotion, AnimatePresence } from 'framer-motion';
 import {
   Upload,
   FileText,
@@ -47,7 +47,15 @@ export default function AdmissionForm({
 
   const [hodFile, setHodFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState('');
+  const [flashAlert, setFlashAlert] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+
+  const triggerFlashAlert = (msg: string) => {
+    setFlashAlert(msg);
+    setTimeout(() => {
+      setFlashAlert((prev) => (prev === msg ? null : prev));
+    }, 6000);
+  };
 
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -69,12 +77,19 @@ export default function AdmissionForm({
     const isPdfMime = file.type === 'application/pdf';
     const isPdfExt = file.name.toLowerCase().endsWith('.pdf');
     if (!isPdfMime && !isPdfExt) {
-      setFileError('Only PDF files (.pdf) are accepted for the HoD Forwarding Letter.');
+      const msg = 'Only PDF files (.pdf) are accepted for the HoD Forwarding Letter.';
+      setFileError(msg);
+      triggerFlashAlert(msg);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
 
     if (file.size > MAX_PDF_SIZE_BYTES) {
-      setFileError('File size must not exceed 3 MB.');
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      const msg = `Selected PDF (${sizeMb} MB) exceeds the 3 MB maximum size limit. Please compress or choose a smaller PDF.`;
+      setFileError(msg);
+      triggerFlashAlert(msg);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
 
@@ -205,6 +220,35 @@ export default function AdmissionForm({
       id="apply"
       className="py-20 px-4 sm:px-6 lg:px-8 bg-[#F7F3EB] border-t border-[#E8E0D0]"
     >
+      <AnimatePresence>
+        {flashAlert && (
+          <motion.div
+            role="alert"
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: [1, 1.02, 1, 1.02, 1],
+            }}
+            exit={{ opacity: 0, y: -16, scale: 0.95 }}
+            transition={{ duration: 0.55 }}
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-lg rounded-2xl bg-red-600 text-white px-5 py-4 shadow-2xl border-2 border-red-200 flex items-start gap-3"
+          >
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 animate-pulse" />
+            <div className="text-xs sm:text-sm font-bold leading-snug flex-grow">
+              {flashAlert}
+            </div>
+            <button
+              type="button"
+              onClick={() => setFlashAlert(null)}
+              className="p-1 rounded-lg hover:bg-red-700 transition-colors shrink-0"
+              aria-label="Dismiss alert"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -533,10 +577,16 @@ export default function AdmissionForm({
                 )}
 
                 {fileError && (
-                  <p className="text-xs font-semibold text-red-600 flex items-center gap-1.5 mt-1">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    {fileError}
-                  </p>
+                  <motion.div
+                    role="alert"
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: [0.4, 1, 0.5, 1] }}
+                    transition={{ duration: 0.6 }}
+                    className="p-3 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-700 flex items-center gap-2 mt-1"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 animate-pulse" />
+                    <span>{fileError}</span>
+                  </motion.div>
                 )}
               </div>
 
