@@ -184,7 +184,7 @@ export default function IndustrialTrainingPage() {
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F7F3EB] border border-[#E8E0D0] text-xs font-bold text-[#0F2942]">
               <GraduationCap className="w-3.5 h-3.5 text-[#C25E1A]" />
-              <span>Industrial Training &amp; Internships • Intake 2026</span>
+              <span>Industrial Training &amp; Internships</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-display font-extrabold text-[#1E242B] leading-[1.1] tracking-tight">
@@ -195,7 +195,7 @@ export default function IndustrialTrainingPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-[#57534E] leading-relaxed max-w-xl">
-              From college to corporate with industry-focused learning, fee-based production internships, daily pull-request code reviews, and a portfolio that gets you hired.
+              From college to corporate with industry-focused learning, fee-based production internships, off-campus Civil Engineering site training, daily mentorship, and a portfolio that gets you hired.
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -220,7 +220,7 @@ export default function IndustrialTrainingPage() {
             <div className="pt-4 grid grid-cols-3 gap-6 max-w-md border-t border-[#E8E0D0]">
               <div>
                 <div className="text-2xl sm:text-3xl font-display font-extrabold text-[#1E242B]">
-                  3
+                  4
                 </div>
                 <div className="text-xs font-medium text-[#57534E] mt-0.5">
                   Training Pathways
@@ -228,7 +228,7 @@ export default function IndustrialTrainingPage() {
               </div>
               <div>
                 <div className="text-2xl sm:text-3xl font-display font-extrabold text-[#1E242B]">
-                  4
+                  5
                 </div>
                 <div className="text-xs font-medium text-[#57534E] mt-0.5">
                   Industry Tracks
@@ -236,10 +236,10 @@ export default function IndustrialTrainingPage() {
               </div>
               <div>
                 <div className="text-2xl sm:text-3xl font-display font-extrabold text-[#1E242B]">
-                  100%
+                  Online &amp; Site
                 </div>
                 <div className="text-xs font-medium text-[#57534E] mt-0.5">
-                  Online Mentorship
+                  Off-Campus Civil Track
                 </div>
               </div>
             </div>

@@ -250,7 +250,7 @@ export default function EnrollmentForm({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
                   <label className="text-xs font-bold text-[#4B5563] uppercase tracking-wide">
-                    Phone Number *
+                    Mobile/WhatsApp Number *
                   </label>
                   <div className="flex gap-2">
                     <select
@@ -322,6 +322,9 @@ export default function EnrollmentForm({
                     <option value="Industrial Internship">Industrial Internship</option>
                     <option value="Professional Training">Professional Training</option>
                     <option value="Academic Project">Academic Project</option>
+                    <option value="Industrial Training - Civil Engineering (Offcampus)">
+                      Industrial Training - Civil Engineering (Offcampus)
+                    </option>
                   </select>
                 </div>
 
@@ -339,6 +342,9 @@ export default function EnrollmentForm({
                     <option value="Data Science & Analytics">Data Science &amp; Analytics</option>
                     <option value="Full-Stack Engineering">Full-Stack Engineering</option>
                     <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+                    <option value="Civil Engineering (Offcampus)">
+                      Civil Engineering (Offcampus)
+                    </option>
                   </select>
                 </div>
               </div>

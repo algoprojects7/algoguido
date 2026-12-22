@@ -1,10 +1,15 @@
-export type PathwayId = 'internship' | 'professional' | 'industrial';
+export type PathwayId =
+  | 'internship'
+  | 'professional'
+  | 'industrial'
+  | 'civil-offcampus';
 
 export type TrackId =
   | 'ai-ml'
   | 'data-science'
   | 'fullstack-cloud'
-  | 'security-devops';
+  | 'security-devops'
+  | 'civil-engineering';
 
 export interface ProgramPathway {
   id: PathwayId;
@@ -84,6 +89,23 @@ export const PROGRAM_PATHWAYS: ProgramPathway[] = [
       'Verifiable certificate issued upon successful completion of the training module.',
     ],
   },
+  {
+    id: 'civil-offcampus',
+    number: '04',
+    tag: 'OFFCAMPUS INDUSTRY-BASED',
+    title: 'Industrial Training in Civil Engineering',
+    programValue: 'Industrial Training - Civil Engineering (Offcampus)',
+    feeRange: 'Off-Campus Site Track',
+    duration: '4 to 12 Weeks',
+    description:
+      'Hands-on off-campus, industry-based civil engineering training for B.Tech and Diploma Civil Engineering students—combining active construction site exposure, estimation & BOQ, CAD drafting, and quality control.',
+    features: [
+      'Off-campus site exposure in building construction, surveying, and infrastructure works.',
+      'Practical workflows in AutoCAD / Civil 3D, Quantity Surveying & BOQ, and structural drawings.',
+      'Material & concrete QA/QC testing, Bar Bending Schedule (BBS), and daily site logbook mentorship.',
+      'University-aligned training report, synopsis support, and verifiable completion certificate.',
+    ],
+  },
 ];
 
 export const TECH_TRACKS: TechTrack[] = [
@@ -123,6 +145,15 @@ export const TECH_TRACKS: TechTrack[] = [
       'Implement network traffic analysis, SIEM log monitoring, CI/CD automation, and cloud infrastructure hardening.',
     stack: ['Wazuh & Suricata', 'Docker & Terraform', 'Linux Security', 'CI/CD'],
   },
+  {
+    id: 'civil-engineering',
+    number: '05',
+    title: 'Civil Engineering & Construction Works',
+    formValue: 'Civil Engineering (Offcampus)',
+    scope:
+      'Gain off-campus industry-based experience in site execution, structural drawing interpretation, quantity estimation (BOQ), Bar Bending Schedules (BBS), and QA/QC testing.',
+    stack: ['AutoCAD & Civil 3D', 'Estimation & BOQ', 'Site Execution & BBS', 'QA/QC & Surveying'],
+  },
 ];
 
 export const FAQ_DATA: FaqItem[] = [
@@ -135,8 +166,8 @@ export const FAQ_DATA: FaqItem[] = [
     a: 'Algoguido provides access to live production environments, mentorship from senior engineers, dedicated code reviews, real project ownership, and verifiable certificates. This is a professional training investment in your career — not a job placement. You are paying for industry-grade skill development.',
   },
   {
-    q: 'Are the programs fully online?',
-    a: 'Yes. All our programs are conducted 100% online in remote mode, featuring daily virtual syncs, online code reviews, and remote pair programming sessions. No commute required.',
+    q: 'Are the programs online or off-campus?',
+    a: 'Software, AI, Data Science, and Cloud programs are conducted 100% online in remote mode with daily virtual syncs and PR reviews. Industrial Training in Civil Engineering is conducted off-campus (industry & site-based) for hands-on construction, surveying, and QA/QC exposure.',
   },
   {
     q: 'How do I pay the program fee?',

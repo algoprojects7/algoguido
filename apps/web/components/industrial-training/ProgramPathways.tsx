@@ -6,6 +6,7 @@ import {
   Coins,
   Award,
   GraduationCap,
+  Building2,
   CheckCircle2,
   ArrowRight,
   Clock,
@@ -18,6 +19,7 @@ const PATHWAY_ICONS: Record<PathwayId, React.ComponentType<{ className?: string 
   internship: Coins,
   professional: Award,
   industrial: GraduationCap,
+  'civil-offcampus': Building2,
 };
 
 interface ProgramPathwaysProps {
@@ -64,8 +66,8 @@ export default function ProgramPathways({
           </div>
         </motion.div>
 
-        {/* 3 Interactive Pathway Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        {/* 4 Interactive Pathway Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {PROGRAM_PATHWAYS.map((pathway, idx) => {
             const Icon = PATHWAY_ICONS[pathway.id];
             const isActive = selectedPathway === pathway.id;

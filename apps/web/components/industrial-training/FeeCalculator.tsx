@@ -38,7 +38,13 @@ export default function FeeCalculator({
       result.fee = '₹10,000 – ₹15,000 (one-time)';
     }
 
-    if (calcTrack === 'AI & Machine Learning') {
+    if (calcTrack === 'Civil Engineering (Offcampus)') {
+      result.program = 'Industrial Training in Civil Engineering (Off-Campus)';
+      result.fee = '₹3,000 – ₹6,000 (one-time)';
+      result.duration = '4 to 12 Weeks';
+      result.recommendation =
+        'Off-Campus Civil Engineering & Site Execution Track (AutoCAD, Estimation & BOQ, QA/QC)';
+    } else if (calcTrack === 'AI & Machine Learning') {
       result.recommendation = 'AI Research & Intelligent Systems Track (LLMs, RAG, PyTorch)';
     } else if (calcTrack === 'Data Science & Analytics') {
       result.recommendation = 'Data Science & Analytics Track (BigQuery, Spark, BI)';
@@ -48,7 +54,10 @@ export default function FeeCalculator({
       result.recommendation = 'Full-Stack Engineering Track (Next.js, NestJS, PostgreSQL)';
     }
 
-    if (calcExperience === 'Beginner (Familiar with syntax)') {
+    if (
+      calcExperience === 'Beginner (Familiar with syntax)' &&
+      calcTrack !== 'Civil Engineering (Offcampus)'
+    ) {
       result.program = 'Professional Training & Project Guidance';
       result.fee = '₹5,000 – ₹8,000 (one-time)';
       result.duration = '8 to 12 Weeks';
@@ -123,6 +132,9 @@ export default function FeeCalculator({
                 <option value="Data Science & Analytics">Data Science &amp; Analytics</option>
                 <option value="Full-Stack Engineering">Full-Stack Engineering</option>
                 <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+                <option value="Civil Engineering (Offcampus)">
+                  Civil Engineering (Offcampus)
+                </option>
               </select>
             </div>
 

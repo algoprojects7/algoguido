@@ -95,6 +95,7 @@ export default function AdmissionForm({
     if (
       !formData.fullName.trim() ||
       !formData.email.trim() ||
+      !formData.phone.trim() ||
       !formData.university.trim() ||
       !formData.course.trim() ||
       !formData.department.trim()
@@ -344,7 +345,7 @@ export default function AdmissionForm({
 
                 <div className="flex flex-col gap-2">
                   <label className="text-xs font-bold text-[#4B5563] tracking-wide uppercase">
-                    Phone Number
+                    Mobile/WhatsApp Number *
                   </label>
                   <div className="flex gap-2">
                     <select
@@ -362,6 +363,7 @@ export default function AdmissionForm({
                     <input
                       type="tel"
                       name="phone"
+                      required
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="XXXXX XXXXX"

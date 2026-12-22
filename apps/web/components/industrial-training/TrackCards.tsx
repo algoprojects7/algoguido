@@ -7,6 +7,7 @@ import {
   Database,
   Code,
   ShieldCheck,
+  Building2,
   ArrowRight,
   CheckCircle2,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ const TRACK_ICONS: Record<TrackId, React.ComponentType<{ className?: string }>> 
   'data-science': Database,
   'fullstack-cloud': Code,
   'security-devops': ShieldCheck,
+  'civil-engineering': Building2,
 };
 
 interface TrackCardsProps {
