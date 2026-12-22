@@ -179,6 +179,21 @@ export default function AcademicProjectPage() {
               Identify a suitable academic project, understand the expected scope of work, and follow a consistent process for topic proposal, supervisor approval, implementation, evaluation, and final presentation.
             </p>
 
+            {/* Premium Student Offer Conversion Badge */}
+            <button
+              type="button"
+              onClick={() => scrollToSection('apply')}
+              className="group inline-flex items-center gap-2.5 px-3 py-1.5 pr-4 rounded-full bg-gradient-to-r from-[#FFF7ED] via-[#FEF3C7]/80 to-[#FFF7ED] border border-[#F59E0B]/40 shadow-sm hover:shadow-md hover:border-[#C25E1A]/60 transition-all text-left"
+            >
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#C25E1A] text-white text-[11px] font-extrabold uppercase tracking-wider">
+                25% OFF
+              </span>
+              <span className="text-xs sm:text-sm font-bold text-[#1E242B]">
+                Student Exclusive — Claim 25% Off Program Fees
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C25E1A] group-hover:translate-x-0.5 transition-transform shrink-0" />
+            </button>
+
             <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
