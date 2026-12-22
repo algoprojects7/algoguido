@@ -48,6 +48,9 @@ export default function FeeCalculator({
       result.recommendation = 'AI Research & Intelligent Systems Track (LLMs, RAG, PyTorch)';
     } else if (calcTrack === 'Data Science & Analytics') {
       result.recommendation = 'Data Science & Analytics Track (BigQuery, Spark, BI)';
+    } else if (calcTrack === 'Network Security and Cyber Analytics') {
+      result.recommendation =
+        'Network Security & Cyber Analytics Track (Wireshark, Wazuh, Suricata, SIEM)';
     } else if (calcTrack === 'Cloud & DevOps') {
       result.recommendation = 'Cloud & Cyber Security Track (GCP, Docker, Wazuh)';
     } else {
@@ -132,6 +135,9 @@ export default function FeeCalculator({
                 <option value="Data Science & Analytics">Data Science &amp; Analytics</option>
                 <option value="Full-Stack Engineering">Full-Stack Engineering</option>
                 <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+                <option value="Network Security and Cyber Analytics">
+                  Network Security and Cyber Analytics
+                </option>
                 <option value="Civil Engineering (Offcampus)">
                   Civil Engineering (Offcampus)
                 </option>

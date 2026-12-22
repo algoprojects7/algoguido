@@ -7,6 +7,7 @@ import {
   Database,
   Code,
   ShieldCheck,
+  ShieldAlert,
   Building2,
   ArrowRight,
   CheckCircle2,
@@ -20,6 +21,7 @@ const TRACK_ICONS: Record<TrackId, React.ComponentType<{ className?: string }>> 
   'data-science': Database,
   'fullstack-cloud': Code,
   'security-devops': ShieldCheck,
+  'network-security': ShieldAlert,
   'civil-engineering': Building2,
 };
 

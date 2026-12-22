@@ -228,7 +228,7 @@ export default function IndustrialTrainingPage() {
               </div>
               <div>
                 <div className="text-2xl sm:text-3xl font-display font-extrabold text-[#1E242B]">
-                  5
+                  6
                 </div>
                 <div className="text-xs font-medium text-[#57534E] mt-0.5">
                   Industry Tracks

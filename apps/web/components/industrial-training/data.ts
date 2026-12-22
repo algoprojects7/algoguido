@@ -9,6 +9,7 @@ export type TrackId =
   | 'data-science'
   | 'fullstack-cloud'
   | 'security-devops'
+  | 'network-security'
   | 'civil-engineering';
 
 export interface ProgramPathway {
@@ -146,8 +147,17 @@ export const TECH_TRACKS: TechTrack[] = [
     stack: ['Wazuh & Suricata', 'Docker & Terraform', 'Linux Security', 'CI/CD'],
   },
   {
-    id: 'civil-engineering',
+    id: 'network-security',
     number: '05',
+    title: 'Network Security and Cyber Analytics',
+    formValue: 'Network Security and Cyber Analytics',
+    scope:
+      'Build practical capabilities in network traffic monitoring, intrusion detection (IDS), SIEM log correlation, vulnerability assessment, and threat intelligence analytics.',
+    stack: ['Wireshark & Nmap', 'Wazuh & Suricata', 'Sysmon & SIEM', 'Python'],
+  },
+  {
+    id: 'civil-engineering',
+    number: '06',
     title: 'Civil Engineering & Construction Works',
     formValue: 'Civil Engineering (Offcampus)',
     scope:
