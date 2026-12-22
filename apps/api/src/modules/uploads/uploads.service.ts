@@ -1,7 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { put } from '@vercel/blob';
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
 @Injectable()
 export class UploadsService {
@@ -14,7 +14,7 @@ export class UploadsService {
     }
 
     if (file.size > MAX_UPLOAD_BYTES) {
-      throw new BadRequestException('File size exceeds the 5 MB limit');
+      throw new BadRequestException('File size exceeds the 10 MB limit');
     }
 
     const isPdf =

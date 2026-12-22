@@ -14,7 +14,7 @@ import {
 
 const motion = originalMotion as any;
 
-const MAX_PDF_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB (stays under Vercel 4.5 MB limit)
+const MAX_PDF_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 interface EnrollmentFormProps {
   selectedProgramType: string;
@@ -87,7 +87,7 @@ export default function EnrollmentForm({
     }
     if (file.size > MAX_PDF_SIZE_BYTES) {
       const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-      const msg = `Selected PDF (${sizeMb} MB) exceeds the 3 MB maximum size limit. Please compress or choose a smaller PDF.`;
+      const msg = `Selected PDF (${sizeMb} MB) exceeds the 10 MB maximum size limit. Please compress or choose a smaller PDF.`;
       setFileError(msg);
       triggerFlashAlert(msg);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -125,6 +125,9 @@ export default function EnrollmentForm({
           body: uploadBody,
         });
         if (!uploadRes.ok) {
+          if (uploadRes.status === 413) {
+            throw new Error('PDF exceeds Vercel 4.5 MB serverless upload limit. Please upload a smaller PDF or configure BLOB_READ_WRITE_TOKEN.');
+          }
           const errData = await uploadRes.json().catch(() => ({}));
           throw new Error(errData.message || 'Failed to upload HoD Forwarding Letter PDF.');
         }
@@ -164,7 +167,7 @@ export default function EnrollmentForm({
 
       if (!res.ok) {
         if (res.status === 413) {
-          throw new Error('Attached PDF is too large. Please upload a PDF under 3 MB.');
+          throw new Error('PDF payload exceeds Vercel 4.5 MB serverless limit (set BLOB_READ_WRITE_TOKEN on API or use a smaller PDF).');
         }
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.message || `Failed to submit application (HTTP ${res.status}). Please try again.`);
@@ -426,7 +429,7 @@ export default function EnrollmentForm({
                 <label className="text-xs font-bold text-[#4B5563] uppercase tracking-wide">
                   Forwarding letter signed by HoD{' '}
                   <span className="text-[#8C7A65] font-normal normal-case">
-                    (optional for internship, PDF max 3 MB)
+                    (optional for internship, PDF max 10 MB)
                   </span>
                 </label>
                 <input
