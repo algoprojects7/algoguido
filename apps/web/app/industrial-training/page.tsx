@@ -16,6 +16,7 @@ import ProgramPathways from '@/components/industrial-training/ProgramPathways';
 import TrackCards from '@/components/industrial-training/TrackCards';
 import FeeCalculator from '@/components/industrial-training/FeeCalculator';
 import AdmissionForm from '@/components/academic-project/AdmissionForm';
+import FloatingPageNav from '@/components/academic-project/FloatingPageNav';
 import {
   FAQ_DATA,
   PROGRAM_PATHWAYS,
@@ -450,6 +451,17 @@ export default function IndustrialTrainingPage() {
           </div>
         </div>
       </footer>
+
+      <FloatingPageNav
+        sections={[
+          { id: 'about', label: 'About' },
+          { id: 'programs', label: 'Programs' },
+          { id: 'tracks', label: 'Tracks' },
+          { id: 'calculator', label: 'Calculator' },
+          { id: 'apply', label: 'Admission Form' },
+          { id: 'faq', label: 'FAQ' },
+        ]}
+      />
     </div>
   );
 }

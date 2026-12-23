@@ -15,6 +15,7 @@ import DomainCards from '@/components/academic-project/DomainCards';
 import TopicCatalogue from '@/components/academic-project/TopicCatalogue';
 import ProcessAndDeliverables from '@/components/academic-project/ProcessAndDeliverables';
 import AdmissionForm from '@/components/academic-project/AdmissionForm';
+import FloatingPageNav from '@/components/academic-project/FloatingPageNav';
 import type { DomainId } from '@/components/academic-project/data';
 
 const motion = originalMotion as any;
@@ -371,6 +372,17 @@ export default function AcademicProjectPage() {
           </div>
         </div>
       </footer>
+
+      <FloatingPageNav
+        sections={[
+          { id: 'purpose', label: 'Purpose' },
+          { id: 'domains', label: 'Project Domains' },
+          { id: 'topics', label: 'Topic Catalogue' },
+          { id: 'process', label: 'Guidelines & Process' },
+          { id: 'deliverables', label: 'Deliverables & Stack' },
+          { id: 'apply', label: 'Admission Form' },
+        ]}
+      />
     </div>
   );
 }
