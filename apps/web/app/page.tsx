@@ -553,26 +553,46 @@ export default function Home() {
     }
   }, [status]);
 
-  // Show non-intrusive WhatsApp prompt after 5 seconds of inactivity (once per session)
+  // Show compact sticky lead capture form after 5 seconds (once per session)
   const [showWhatsAppPrompt, setShowWhatsAppPrompt] = useState(false);
   const [whatsAppDismissed, setWhatsAppDismissed] = useState(false);
+  const [quickLead, setQuickLead] = useState({ name: '', contact: '', requirement: 'Enterprise AI Development' });
+  const [quickLeadStatus, setQuickLeadStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+
+  const handleQuickLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickLead.name.trim() || !quickLead.contact.trim()) return;
+    setQuickLeadStatus('submitting');
+    try {
+      const isEmail = quickLead.contact.includes('@');
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: quickLead.name,
+          email: isEmail ? quickLead.contact : 'lead@algoguido.com',
+          phone: isEmail ? '' : quickLead.contact,
+          subject: `Quick AI Consultation: ${quickLead.requirement}`,
+          message: `5s Sticky Lead Capture | Contact: ${quickLead.contact} | Requirement: ${quickLead.requirement}`,
+          source: 'STICKY_5S_MODAL',
+        }),
+      });
+      if (res.ok) {
+        setQuickLeadStatus('success');
+      } else {
+        setQuickLeadStatus('error');
+      }
+    } catch {
+      setQuickLeadStatus('error');
+    }
+  };
 
   useEffect(() => {
     if (whatsAppDismissed) return;
-    let inactivityTimer: ReturnType<typeof setTimeout>;
-    const resetTimer = () => {
-      clearTimeout(inactivityTimer);
-      inactivityTimer = setTimeout(() => {
-        setShowWhatsAppPrompt(true);
-      }, 5000);
-    };
-    const events = ['mousemove', 'keydown', 'scroll', 'touchstart'];
-    events.forEach((evt) => window.addEventListener(evt, resetTimer, { passive: true }));
-    resetTimer();
-    return () => {
-      clearTimeout(inactivityTimer);
-      events.forEach((evt) => window.removeEventListener(evt, resetTimer));
-    };
+    const timer = setTimeout(() => {
+      setShowWhatsAppPrompt(true);
+    }, 5000);
+    return () => clearTimeout(timer);
   }, [whatsAppDismissed]);
 
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
@@ -599,6 +619,10 @@ export default function Home() {
   const [openHomeFaq, setOpenHomeFaq] = useState<number | null>(null);
 
   const faqHomeData = [
+    {
+      q: "What is enterprise AI development and how does it benefit my business?",
+      a: "Enterprise AI development is the custom design, integration, and deployment of machine learning, LLM, and automation systems tailored to your organization's workflows and data. It eliminates repetitive manual work, integrates seamlessly with your existing ERP/CRM tools, and delivers measurable ROI through faster decision-making, lower operational costs, and scalable revenue growth."
+    },
     {
       q: "What is the typical timeline for enterprise AI development?",
       a: "Our enterprise AI development services follow a structured 3-phase delivery model: Discovery & Architecture (2–4 weeks), Custom AI Prototyping & Integration (4–6 weeks), and Production Deployment & Team Training (6–8 weeks)."
@@ -1746,8 +1770,33 @@ export default function Home() {
                 variants={itemVariants}
                 className="text-sm sm:text-base text-slate-650 dark:text-slate-300 leading-relaxed max-w-xl"
               >
-                We deliver enterprise AI development services, custom AI SaaS solutions in Guwahati, AI modernization for enterprises, and data analytics consulting across Northeast India—helping organizations automate faster and scale with confidence.
+                We deliver enterprise AI development services, custom AI SaaS solutions in Guwahati, and data analytics consulting across Northeast India—helping decision-makers cut manual operations by up to 60%, accelerate sales pipelines, and boost revenue growth by 30%.
               </motion.p>
+
+              {/* Clear USP Differentiation Bullet List */}
+              <motion.ul
+                variants={itemVariants}
+                className="flex flex-col gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 text-left max-w-xl"
+              >
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-slate-900 dark:text-white">In-House AI Research Labs:</strong> Custom LLMs, RAG pipelines &amp; multi-agent workflows built for production.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-slate-900 dark:text-white">Rapid SaaS Rollout (4–6 Weeks):</strong> Launch custom web apps &amp; CRM/ERP integrations without multi-quarter delays.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-slate-900 dark:text-white">Proven Business ROI:</strong> Powering live platforms (<span className="font-semibold">eduAI365</span>, <span className="font-semibold">LeadGrowAI</span>, <span className="font-semibold">Apply4Jobs</span>) across Northeast India.
+                  </span>
+                </li>
+              </motion.ul>
 
               <motion.div
                 variants={itemVariants}
@@ -5311,22 +5360,22 @@ export default function Home() {
       </footer>
 
       {/* Apple Premium Page Scroll-up Icon with circular scroll progress ring */}
-      {/* Inactivity WhatsApp Lead Capture Prompt (5s inactivity) */}
+      {/* Sticky 5-Second Lead Capture Modal (above-the-fold conversion) */}
       <AnimatePresence>
         {showWhatsAppPrompt && !whatsAppDismissed && (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-20 xl:bottom-6 left-4 sm:left-6 z-50 max-w-xs rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-2xl p-4"
+            className="fixed bottom-20 xl:bottom-6 left-4 sm:left-6 z-50 w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white/95 dark:bg-navy-900/95 backdrop-blur-xl border border-slate-200 dark:border-white/10 shadow-2xl p-4 sm:p-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-extrabold text-slate-900 dark:text-white">
-                  Need an Enterprise AI Consultation?
-                </p>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                  Chat directly with our Guwahati engineering team on WhatsApp for a free project estimate.
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#0052cc] dark:text-blue-400">
+                  <ShieldCheck className="h-3.5 w-3.5" /> Free AI Strategy Call
+                </span>
+                <p className="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5">
+                  Get Your Custom AI &amp; SaaS Estimate
                 </p>
               </div>
               <button
@@ -5335,24 +5384,78 @@ export default function Home() {
                   setWhatsAppDismissed(true);
                   setShowWhatsAppPrompt(false);
                 }}
-                aria-label="Dismiss WhatsApp prompt"
+                aria-label="Dismiss consultation modal"
                 className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <a
-              href="https://wa.me/918638526521?text=Hi%2C%20I%27d%20like%20a%20free%20Enterprise%20AI%20consultation%20from%20Algoguido%20Technologies."
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                setWhatsAppDismissed(true);
-                setShowWhatsAppPrompt(false);
-              }}
-              className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 transition-colors"
-            >
-              <MessageSquare className="h-3.5 w-3.5" /> Chat on WhatsApp
-            </a>
+
+            {quickLeadStatus === 'success' ? (
+              <div className="mt-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs text-emerald-800 dark:text-emerald-300">
+                <p className="font-bold">Thank you! Our Guwahati AI team will reach out shortly.</p>
+                <a
+                  href="https://wa.me/918638526521?text=Hi%2C%20I%20just%20requested%20a%20quick%20AI%20estimate%20on%20algoguido.com."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-400 hover:underline"
+                >
+                  <MessageSquare className="h-3.5 w-3.5" /> Fast-track on WhatsApp →
+                </a>
+              </div>
+            ) : (
+              <form onSubmit={handleQuickLeadSubmit} className="mt-3 flex flex-col gap-2.5">
+                <input
+                  type="text"
+                  required
+                  placeholder="Your Name *"
+                  value={quickLead.name}
+                  onChange={(e) => setQuickLead((p) => ({ ...p, name: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-navy-950/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="Phone or Work Email *"
+                  value={quickLead.contact}
+                  onChange={(e) => setQuickLead((p) => ({ ...p, contact: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-navy-950/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
+                />
+                <select
+                  value={quickLead.requirement}
+                  onChange={(e) => setQuickLead((p) => ({ ...p, requirement: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-navy-950/60 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0052cc]"
+                >
+                  <option value="Enterprise AI Development">Enterprise AI Development</option>
+                  <option value="Custom AI SaaS Solutions">Custom AI SaaS Solutions</option>
+                  <option value="CRM / ERP Integration">CRM / ERP Integration</option>
+                  <option value="Data Analytics Consulting">Data Analytics Consulting</option>
+                </select>
+                {quickLeadStatus === 'error' && (
+                  <p className="text-[11px] text-red-600 dark:text-red-400 font-semibold">
+                    Could not submit right now. Please try WhatsApp below.
+                  </p>
+                )}
+                <div className="flex items-center gap-2 mt-0.5">
+                  <button
+                    type="submit"
+                    disabled={quickLeadStatus === 'submitting'}
+                    className="flex-1 rounded-xl bg-[#0052cc] hover:bg-blue-700 text-white text-xs font-bold py-2.5 px-3 transition-colors disabled:opacity-60"
+                  >
+                    {quickLeadStatus === 'submitting' ? 'Sending...' : 'Request Free Quote'}
+                  </button>
+                  <a
+                    href="https://wa.me/918638526521?text=Hi%2C%20I%27d%20like%20a%20free%20Enterprise%20AI%20consultation%20from%20Algoguido%20Technologies."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Chat on WhatsApp"
+                    className="inline-flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white p-2.5 transition-colors"
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                  </a>
+                </div>
+              </form>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
