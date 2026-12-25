@@ -1840,13 +1840,14 @@ export default function Home() {
 
               <motion.div
                 variants={itemVariants}
-                className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"
+                className="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-1"
               >
                 {[
                   { name: 'eduAI365', logo: '/logos/eduai365.jpg', result: '70% faster campus ops' },
                   { name: 'LeadGrowAI', logo: '/logos/leadgrowai.png', result: '30%+ lead conversion' },
                   { name: 'LeadFinder', logo: '/logos/leadfinder.png', result: '10x market discovery' },
                   { name: 'NidanPolyclinic', logo: '/logos/nidanpolyclinic.png', result: '60% less clinic admin' },
+                  { name: 'AlgoDatacenter', logo: '/logos/algodatacenter.png', result: '99.9% uptime & speed' },
                 ].map((client) => (
                   <div
                     key={client.name}

@@ -72,6 +72,7 @@ const ROI_PLATFORMS = [
     name: 'AlgoDatacenter',
     category: 'High-Availability Cloud & AI Infra',
     icon: Server,
+    logo: '/logos/algodatacenter.png',
     metric: '99.9% Uptime & Local Speed',
     summary:
       'Resilient containerized hosting, clustered PostgreSQL/Redis data tiers, and low-latency AI inference infrastructure for mission-critical apps.',
@@ -243,13 +244,14 @@ export default function EnterpriseAIDevelopmentClient({ faqs }: { faqs: FAQItem[
           {/* Above-the-fold Client & Platform Logo Strip with Brief Results */}
           <motion.div
             variants={itemVariants}
-            className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-2"
           >
             {[
               { name: 'eduAI365', logo: '/logos/eduai365.jpg', result: '70% faster campus ops' },
               { name: 'LeadGrowAI', logo: '/logos/leadgrowai.png', result: '30%+ lead conversion' },
               { name: 'LeadFinder', logo: '/logos/leadfinder.png', result: '10x market discovery' },
               { name: 'NidanPolyclinic', logo: '/logos/nidanpolyclinic.png', result: '60% less clinic admin' },
+              { name: 'AlgoDatacenter', logo: '/logos/algodatacenter.png', result: '99.9% uptime & speed' },
             ].map((client) => (
               <div
                 key={client.name}
