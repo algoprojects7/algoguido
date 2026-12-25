@@ -1793,7 +1793,7 @@ export default function Home() {
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-slate-900 dark:text-white">Proven Business ROI:</strong> Powering live platforms (<span className="font-semibold">eduAI365</span>, <span className="font-semibold">LeadGrowAI</span>, <span className="font-semibold">Apply4Jobs</span>) across Northeast India.
+                    <strong className="text-slate-900 dark:text-white">Proven Business ROI:</strong> Powering live platforms (<span className="font-semibold">eduAI365</span>, <span className="font-semibold">LeadGrowAI</span>, <span className="font-semibold">LeadFinder</span>, <span className="font-semibold">NidanPolyclinic</span>, <span className="font-semibold">AlgoDatacenter</span>) across Northeast India.
                   </span>
                 </li>
               </motion.ul>
