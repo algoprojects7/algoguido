@@ -694,7 +694,7 @@ export default function Home() {
       }
 
       // Track active section on scroll
-      const sections = ['home', 'about', 'products', 'services', 'projects', 'research', 'blog', 'career', 'contact'];
+      const sections = ['home', 'about', 'products', 'services', 'projects', 'research', 'blog', 'career', 'faq', 'contact'];
       const scrollPosition = scrollY + 200; // Offset for header height
 
       for (const section of sections) {
@@ -6377,6 +6377,70 @@ export default function Home() {
               </div>
             </div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Desktop / Laptop Bottom Page Navigation — shows active section name on scroll */}
+      <AnimatePresence>
+        {isScrolled && (
+          <motion.nav
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+            aria-label="Desktop bottom section navigation"
+            className="hidden xl:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-1.5 px-3 py-2 rounded-full bg-white/85 dark:bg-navy-950/85 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-xl"
+          >
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0052cc]/10 dark:bg-blue-500/15 text-[#0052cc] dark:text-blue-400 text-[11px] font-extrabold uppercase tracking-wider shrink-0">
+              <span className="h-2 w-2 rounded-full bg-[#0052cc] dark:bg-blue-400 animate-pulse" />
+              {(
+                {
+                  home: 'Home',
+                  about: 'About',
+                  products: 'Products',
+                  services: 'Solutions',
+                  projects: 'Projects',
+                  research: 'Research',
+                  blog: 'Blog',
+                  career: 'Careers',
+                  faq: 'FAQ',
+                  contact: 'Contact',
+                } as Record<string, string>
+              )[activeSection] || 'Home'}
+            </span>
+            <span className="h-4 w-px bg-slate-200 dark:bg-white/10 mx-0.5" />
+            <div className="flex items-center gap-0.5">
+              {[
+                { id: 'home', label: 'Home' },
+                { id: 'about', label: 'About' },
+                { id: 'products', label: 'Products' },
+                { id: 'services', label: 'Solutions' },
+                { id: 'projects', label: 'Projects' },
+                { id: 'research', label: 'Research' },
+                { id: 'blog', label: 'Blog' },
+                { id: 'career', label: 'Careers' },
+                { id: 'faq', label: 'FAQ' },
+                { id: 'contact', label: 'Contact' },
+              ].map((sec) => {
+                const isActive = activeSection === sec.id;
+                return (
+                  <a
+                    key={sec.id}
+                    href={sec.id === 'home' ? '/' : `/#${sec.id}`}
+                    onClick={(e) => handleNavClick(sec.id, sec.label, e)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-200 ${
+                      isActive
+                        ? 'bg-[#0052cc] text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-[#0052cc] dark:hover:text-blue-400 hover:bg-slate-100/80 dark:hover:bg-white/5'
+                    }`}
+                  >
+                    {sec.label}
+                  </a>
+                );
+              })}
+            </div>
+          </motion.nav>
         )}
       </AnimatePresence>
 
