@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Enterprise AI Development Services Guwahati | Algoguido',
+  title: 'Enterprise AI Development in Guwahati | Algoguido',
   description:
     'Enterprise AI development in Guwahati, custom AI SaaS solutions, CRM/ERP integration & data analytics across Northeast India. Cut costs 60% & boost revenue 30%.',
   keywords: [
@@ -44,14 +44,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: 'https://algoguido.com/enterprise-ai-development',
-    title: 'Enterprise AI Development Services Guwahati | Algoguido',
+    title: 'Enterprise AI Development in Guwahati | Algoguido',
     description:
       'Custom AI SaaS solutions, AI modernization, CRM/ERP integration & data analytics in Guwahati, Assam & Northeast India. Get our free AI consultation.',
     images: ['/hero-image.png'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Enterprise AI Development Services Guwahati | Algoguido',
+    title: 'Enterprise AI Development in Guwahati | Algoguido',
     description:
       'Enterprise AI development, custom SaaS, CRM/ERP integration & data analytics in Guwahati, Assam. Get our free AI consultation today.',
     images: ['/hero-image.png'],
