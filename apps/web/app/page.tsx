@@ -1764,8 +1764,11 @@ export default function Home() {
                   className="relative inline-flex items-center justify-center rounded-xl font-bold uppercase tracking-wider text-xs h-13 px-8 bg-gradient-brand text-white overflow-hidden gap-2 transition-all duration-300 w-full sm:w-auto group/cta shadow-md z-10"
                 >
                   <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/cta:translate-x-full transition-transform duration-1000 ease-out" />
-                  Get My Free AI Consultation <ArrowRight className="h-4 w-4 transition-transform group-hover/cta:translate-x-1" />
+                  Book Free AI Consultation Today <ArrowRight className="h-4 w-4 transition-transform group-hover/cta:translate-x-1" />
                 </motion.a>
+                <span className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-[11px] font-bold tracking-wide shrink-0">
+                  <ShieldCheck className="h-4 w-4 shrink-0" /> 100% NDA Protected • Same-Day Reply
+                </span>
                 <Link
                   href="/enterprise-ai-development"
                   className="inline-flex items-center justify-center rounded-xl font-bold uppercase tracking-wider text-xs h-13 px-8 bg-white/40 dark:bg-white/5 text-slate-800 dark:text-white border border-slate-200/80 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/10 backdrop-blur-md transition-all duration-300 w-full sm:w-auto z-10"
