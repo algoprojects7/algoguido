@@ -36,6 +36,7 @@ const ROI_PLATFORMS = [
     name: 'eduAI365',
     category: 'AI-First Educational ERP',
     icon: Building2,
+    logo: '/logos/eduai365.jpg',
     metric: '70% Faster Campus Workflows',
     summary:
       'End-to-end academic, admissions, attendance, examination, and fee automation built for universities and colleges across Assam and Northeast India.',
@@ -44,6 +45,7 @@ const ROI_PLATFORMS = [
     name: 'LeadGrowAI',
     category: 'AI Sales Funnel Acceleration CRM',
     icon: TrendingUp,
+    logo: '/logos/leadgrowai.png',
     metric: '30%+ Higher Lead Conversion',
     summary:
       'Automated lead scoring, multi-channel follow-ups, and pipeline intelligence that turn raw inquiries into qualified enterprise deals.',
@@ -52,6 +54,7 @@ const ROI_PLATFORMS = [
     name: 'LeadFinder',
     category: 'B2B Lead Generation & SEO Audit',
     icon: BarChart3,
+    logo: '/logos/leadfinder.png',
     metric: '10x Faster Market Discovery',
     summary:
       'AI-powered B2B prospect discovery, live SERP & technical SEO auditing, and automated pitch generation for growth teams and agencies.',
@@ -60,6 +63,7 @@ const ROI_PLATFORMS = [
     name: 'NidanPolyclinic',
     category: 'Smart Healthcare & Clinic Platform',
     icon: Stethoscope,
+    logo: '/logos/nidanpolyclinic.png',
     metric: '60% Less Front-Desk Admin',
     summary:
       'Digital patient scheduling, diagnostics tracking, EHR workflows, and automated WhatsApp appointment reminders tailored for polyclinics.',
@@ -235,6 +239,38 @@ export default function EnterpriseAIDevelopmentClient({ faqs }: { faqs: FAQItem[
               </a>
             </span>
           </motion.div>
+
+          {/* Above-the-fold Client & Platform Logo Strip with Brief Results */}
+          <motion.div
+            variants={itemVariants}
+            className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2"
+          >
+            {[
+              { name: 'eduAI365', logo: '/logos/eduai365.jpg', result: '70% faster campus ops' },
+              { name: 'LeadGrowAI', logo: '/logos/leadgrowai.png', result: '30%+ lead conversion' },
+              { name: 'LeadFinder', logo: '/logos/leadfinder.png', result: '10x market discovery' },
+              { name: 'NidanPolyclinic', logo: '/logos/nidanpolyclinic.png', result: '60% less clinic admin' },
+            ].map((client) => (
+              <div
+                key={client.name}
+                className="flex items-center gap-2.5 rounded-xl bg-white/90 dark:bg-navy-900/70 border border-slate-200/80 dark:border-white/10 px-3 py-2 shadow-sm"
+              >
+                <img
+                  src={client.logo}
+                  alt={`${client.name} logo`}
+                  className="h-8 w-8 rounded-lg object-contain bg-white p-0.5 border border-slate-200/70 shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-extrabold text-slate-900 dark:text-white truncate">
+                    {client.name}
+                  </p>
+                  <p className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 truncate">
+                    {client.result}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </motion.div>
         </motion.div>
       </section>
 
@@ -281,9 +317,17 @@ export default function EnterpriseAIDevelopmentClient({ faqs }: { faqs: FAQItem[
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="h-10 w-10 rounded-xl bg-[#0052cc]/10 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
-                        <Icon className="h-5 w-5" />
-                      </span>
+                      {item.logo ? (
+                        <img
+                          src={item.logo}
+                          alt={`${item.name} logo`}
+                          className="h-11 w-11 rounded-xl object-contain bg-white p-1 border border-slate-200/80 shrink-0"
+                        />
+                      ) : (
+                        <span className="h-11 w-11 rounded-xl bg-[#0052cc]/10 text-[#0052cc] dark:text-blue-400 flex items-center justify-center shrink-0">
+                          <Icon className="h-5 w-5" />
+                        </span>
+                      )}
                       <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                         {item.metric}
                       </span>

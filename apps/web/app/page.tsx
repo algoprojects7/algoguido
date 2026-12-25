@@ -1840,6 +1840,37 @@ export default function Home() {
 
               <motion.div
                 variants={itemVariants}
+                className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"
+              >
+                {[
+                  { name: 'eduAI365', logo: '/logos/eduai365.jpg', result: '70% faster campus ops' },
+                  { name: 'LeadGrowAI', logo: '/logos/leadgrowai.png', result: '30%+ lead conversion' },
+                  { name: 'LeadFinder', logo: '/logos/leadfinder.png', result: '10x market discovery' },
+                  { name: 'NidanPolyclinic', logo: '/logos/nidanpolyclinic.png', result: '60% less clinic admin' },
+                ].map((client) => (
+                  <div
+                    key={client.name}
+                    className="flex items-center gap-2 rounded-xl bg-white/80 dark:bg-navy-900/60 border border-slate-200/80 dark:border-white/10 px-2.5 py-2 shadow-sm text-left"
+                  >
+                    <img
+                      src={client.logo}
+                      alt={`${client.name} logo`}
+                      className="h-8 w-8 rounded-lg object-contain bg-white p-0.5 border border-slate-200/70 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-extrabold text-slate-900 dark:text-white truncate">
+                        {client.name}
+                      </p>
+                      <p className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 truncate">
+                        {client.result}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </motion.div>
+
+              <motion.div
+                variants={itemVariants}
                 className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300"
               >
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
