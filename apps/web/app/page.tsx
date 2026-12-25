@@ -43,7 +43,9 @@ import {
   Layers,
   CircleDot,
   ChevronDown,
-  MessageSquare
+  MessageSquare,
+  Compass,
+  ArrowUp
 } from 'lucide-react';
 import { Button, Card, Badge, Input, Select, Textarea } from '@algoguido/ui';
 import { motion as originalMotion, AnimatePresence } from 'framer-motion';
@@ -640,6 +642,7 @@ export default function Home() {
 
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isFloatingNavOpen, setIsFloatingNavOpen] = useState(false);
 
   const [isNavigating, setIsNavigating] = useState(false);
   const [navTargetName, setNavTargetName] = useState('');
@@ -5351,7 +5354,7 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      <div className={`fixed bottom-20 xl:bottom-6 right-6 z-50 pointer-events-auto ${showScrollTop ? 'block' : 'hidden'}`}>
+      <div className={`fixed bottom-20 right-6 z-50 pointer-events-auto xl:hidden ${showScrollTop ? 'block' : 'hidden'}`}>
         <motion.button
           onClick={scrollToTop}
           initial={{ opacity: 0, scale: 0.8 }}
@@ -6380,19 +6383,81 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Desktop / Laptop Bottom Page Navigation — shows active section name on scroll */}
-      <AnimatePresence>
-        {isScrolled && (
-          <motion.nav
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-            aria-label="Desktop bottom section navigation"
-            className="hidden xl:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-1.5 px-3 py-2 rounded-full bg-white/85 dark:bg-navy-950/85 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-xl"
+      {/* Desktop / Laptop Floating Page Navigation — matches /academic-project FloatingPageNav */}
+      <div className="hidden xl:flex fixed bottom-6 right-6 z-40 flex-col items-end gap-2.5">
+        <AnimatePresence>
+          {isFloatingNavOpen && (
+            <motion.nav
+              aria-label="Page section navigation"
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              transition={{ duration: 0.2 }}
+              className="w-56 rounded-2xl bg-white/95 dark:bg-navy-950/95 backdrop-blur-md border border-slate-200/80 dark:border-white/10 shadow-[0_18px_45px_rgba(15,23,42,0.16)] p-2"
+            >
+              <div className="flex items-center justify-between px-2.5 py-1.5 mb-1 border-b border-slate-200/70 dark:border-white/10">
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                  Jump to Section
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsFloatingNavOpen(false)}
+                  className="p-0.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                  aria-label="Close page navigation"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                {[
+                  { id: 'home', label: 'Home' },
+                  { id: 'about', label: 'About' },
+                  { id: 'products', label: 'Products' },
+                  { id: 'services', label: 'Solutions' },
+                  { id: 'projects', label: 'Projects' },
+                  { id: 'research', label: 'Research' },
+                  { id: 'blog', label: 'Blog' },
+                  { id: 'career', label: 'Careers' },
+                  { id: 'faq', label: 'FAQ' },
+                  { id: 'contact', label: 'Contact' },
+                ].map((sec) => {
+                  const isActive = activeSection === sec.id;
+                  return (
+                    <a
+                      key={sec.id}
+                      href={sec.id === 'home' ? '/' : `/#${sec.id}`}
+                      onClick={(e) => {
+                        setIsFloatingNavOpen(false);
+                        handleNavClick(sec.id, sec.label, e);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
+                        isActive
+                          ? 'bg-[#0052cc]/10 dark:bg-blue-500/15 text-[#0052cc] dark:text-blue-400'
+                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      <span>{sec.label}</span>
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isActive ? 'bg-[#0052cc] dark:bg-blue-400' : 'bg-slate-300 dark:bg-slate-600'
+                        }`}
+                      />
+                    </a>
+                  );
+                })}
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsFloatingNavOpen((prev) => !prev)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 dark:bg-navy-950/95 backdrop-blur-md border border-slate-200/80 dark:border-white/10 shadow-[0_12px_30px_rgba(15,23,42,0.12)] text-xs font-bold text-slate-900 dark:text-white hover:border-[#0052cc] dark:hover:border-blue-400 transition-all"
           >
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0052cc]/10 dark:bg-blue-500/15 text-[#0052cc] dark:text-blue-400 text-[11px] font-extrabold uppercase tracking-wider shrink-0">
-              <span className="h-2 w-2 rounded-full bg-[#0052cc] dark:bg-blue-400 animate-pulse" />
+            <Compass className="w-4 h-4 text-[#0052cc] dark:text-blue-400" />
+            <span>
               {(
                 {
                   home: 'Home',
@@ -6408,41 +6473,21 @@ export default function Home() {
                 } as Record<string, string>
               )[activeSection] || 'Home'}
             </span>
-            <span className="h-4 w-px bg-slate-200 dark:bg-white/10 mx-0.5" />
-            <div className="flex items-center gap-0.5">
-              {[
-                { id: 'home', label: 'Home' },
-                { id: 'about', label: 'About' },
-                { id: 'products', label: 'Products' },
-                { id: 'services', label: 'Solutions' },
-                { id: 'projects', label: 'Projects' },
-                { id: 'research', label: 'Research' },
-                { id: 'blog', label: 'Blog' },
-                { id: 'career', label: 'Careers' },
-                { id: 'faq', label: 'FAQ' },
-                { id: 'contact', label: 'Contact' },
-              ].map((sec) => {
-                const isActive = activeSection === sec.id;
-                return (
-                  <a
-                    key={sec.id}
-                    href={sec.id === 'home' ? '/' : `/#${sec.id}`}
-                    onClick={(e) => handleNavClick(sec.id, sec.label, e)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all duration-200 ${
-                      isActive
-                        ? 'bg-[#0052cc] text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-[#0052cc] dark:hover:text-blue-400 hover:bg-slate-100/80 dark:hover:bg-white/5'
-                    }`}
-                  >
-                    {sec.label}
-                  </a>
-                );
-              })}
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+          </button>
+
+          {showScrollTop && (
+            <button
+              type="button"
+              onClick={scrollToTop}
+              aria-label="Back to top"
+              title="Back to top"
+              className="w-10 h-10 rounded-full bg-[#0F2942] hover:bg-[#0052cc] text-white shadow-[0_12px_30px_rgba(15,41,66,0.22)] flex items-center justify-center transition-colors"
+            >
+              <ArrowUp className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* Sticky Mobile Bottom Navigation — visible only on < xl screens */}
       <MobileBottomNav
