@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import FloatingSectionNav from '@/components/FloatingSectionNav';
 import {
   ArrowRight,
   Award,
@@ -204,7 +205,7 @@ export default function EnterpriseAIDevelopmentPage() {
       />
 
       {/* Hero Section */}
-      <section className="relative py-16 md:py-24 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 border-b border-slate-200/70 dark:border-white/10 bg-gradient-to-b from-slate-50 to-white dark:from-navy-950 dark:to-navy-900/60">
+      <section id="overview" className="relative py-16 md:py-24 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 border-b border-slate-200/70 dark:border-white/10 bg-gradient-to-b from-slate-50 to-white dark:from-navy-950 dark:to-navy-900/60">
         <div className="max-w-5xl mx-auto flex flex-col gap-6">
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#0052cc] dark:text-blue-400 uppercase tracking-widest">
             <Link href="/" className="hover:underline">
@@ -288,7 +289,7 @@ export default function EnterpriseAIDevelopmentPage() {
       </section>
 
       {/* Proven Business ROI Showcase */}
-      <section className="py-14 md:py-20 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 border-b border-slate-200/70 dark:border-white/10 bg-slate-50/70 dark:bg-navy-900/20">
+      <section id="roi" className="py-14 md:py-20 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 border-b border-slate-200/70 dark:border-white/10 bg-slate-50/70 dark:bg-navy-900/20">
         <div className="max-w-5xl mx-auto">
           <div className="mb-10">
             <span className="text-xs font-extrabold uppercase tracking-widest text-[#0052cc] dark:text-blue-400">
@@ -339,7 +340,7 @@ export default function EnterpriseAIDevelopmentPage() {
       {/* Core Sections */}
       <section className="py-14 md:py-20 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36">
         <div className="max-w-5xl mx-auto grid gap-10">
-          <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 bg-slate-50/60 dark:bg-navy-900/40">
+          <div id="why-guwahati" className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 bg-slate-50/60 dark:bg-navy-900/40">
             <h2 className="font-display font-extrabold text-2xl text-slate-900 dark:text-white mb-3 flex items-center gap-2.5">
               <Brain className="h-6 w-6 text-[#0052cc]" /> Why Choose Enterprise AI Development in Guwahati?
             </h2>
@@ -348,7 +349,7 @@ export default function EnterpriseAIDevelopmentPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 bg-slate-50/60 dark:bg-navy-900/40">
+          <div id="process" className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 bg-slate-50/60 dark:bg-navy-900/40">
             <h2 className="font-display font-extrabold text-2xl text-slate-900 dark:text-white mb-4 flex items-center gap-2.5">
               <Layers className="h-6 w-6 text-[#0052cc]" /> Our End-to-End AI &amp; SaaS Development Process
             </h2>
@@ -374,7 +375,7 @@ export default function EnterpriseAIDevelopmentPage() {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          <div id="solutions" className="grid md:grid-cols-2 gap-6">
             <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 bg-white dark:bg-navy-900/40">
               <h2 className="font-display font-extrabold text-xl text-slate-900 dark:text-white mb-3 flex items-center gap-2">
                 <Cpu className="h-5 w-5 text-[#0052cc]" /> Industry-Specific AI Solutions for the Northeast
@@ -423,7 +424,7 @@ export default function EnterpriseAIDevelopmentPage() {
           </div>
 
           {/* Visible FAQ Section (Synced with FAQPage JSON-LD) */}
-          <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 bg-white dark:bg-navy-900/40">
+          <div id="faq" className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 bg-white dark:bg-navy-900/40">
             <h2 className="font-display font-extrabold text-2xl text-slate-900 dark:text-white mb-6 flex items-center gap-2.5">
               <HelpCircle className="h-6 w-6 text-[#0052cc]" /> Frequently Asked Questions About Enterprise AI Development
             </h2>
@@ -445,7 +446,7 @@ export default function EnterpriseAIDevelopmentPage() {
           </div>
 
           {/* Internal Links to Research, Blog & Training */}
-          <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 bg-slate-50/60 dark:bg-navy-900/40">
+          <div id="insights" className="rounded-2xl border border-slate-200/80 dark:border-white/10 p-6 sm:p-8 bg-slate-50/60 dark:bg-navy-900/40">
             <h2 className="font-display font-extrabold text-xl text-slate-900 dark:text-white mb-3">
               AI Research &amp; Innovation Labs Insights
             </h2>
@@ -509,6 +510,18 @@ export default function EnterpriseAIDevelopmentPage() {
           </div>
         </div>
       </section>
+
+      <FloatingSectionNav
+        sections={[
+          { id: 'overview', label: 'Overview' },
+          { id: 'roi', label: 'Proven Business ROI' },
+          { id: 'why-guwahati', label: 'Why Guwahati' },
+          { id: 'process', label: 'Delivery Process' },
+          { id: 'solutions', label: 'AI Solutions' },
+          { id: 'faq', label: 'FAQ' },
+          { id: 'insights', label: 'Insights' },
+        ]}
+      />
     </main>
   );
 }
