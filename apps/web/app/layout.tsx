@@ -14,7 +14,7 @@ const getMetadataBase = () => {
 };
 
 export const metadata: Metadata = {
-  title: 'Enterprise AI Development Services in Guwahati | Algoguido',
+  title: 'Enterprise AI Development in Guwahati | Algoguido',
   description:
     'Boost your business with enterprise AI development, SaaS & custom web apps in Guwahati. Get a free consultation today and transform your operations.',
   keywords: [
@@ -103,7 +103,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://algoguido.com',
     siteName: 'Algoguido Technologies',
-    title: 'Enterprise AI Development Services in Guwahati | Algoguido',
+    title: 'Enterprise AI Development in Guwahati | Algoguido',
     description:
       'Boost your business with enterprise AI development, SaaS & custom web apps in Guwahati. Get a free consultation today and transform your operations.',
     images: [
@@ -117,7 +117,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Enterprise AI Development Services in Guwahati | Algoguido',
+    title: 'Enterprise AI Development in Guwahati | Algoguido',
     description:
       'Boost your business with enterprise AI development, SaaS & custom web apps in Guwahati. Get a free consultation today and transform your operations.',
     images: ['/hero-image.png'],
