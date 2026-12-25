@@ -1566,8 +1566,8 @@ export default function Home() {
                         transition={{ delay: i * 0.04, type: 'spring', stiffness: 400, damping: 28 }}
                         onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleNavClick(item.id, item.label, e)}
                         className={`flex items-center justify-between py-3 px-3 rounded-xl text-sm font-bold transition-all touch-target ${activeSection === item.id
-                            ? 'text-[#0052cc] bg-[#0052cc]/5'
-                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-white/5'
+                          ? 'text-[#0052cc] bg-[#0052cc]/5'
+                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-white/5'
                           }`}
                       >
                         {item.label}
@@ -2399,7 +2399,7 @@ export default function Home() {
               Why Organizations Choose Algoguido
             </h2>
             <p className="text-slate-655 dark:text-slate-400 text-sm leading-relaxed max-w-2xl">
-              We combine Artificial Intelligence, Enterprise Software, Cloud Engineering, and Data Analytics to build secure, scalable, and future-ready digital solutions. From strategy and development to deployment and support, we help organizations accelerate innovation with technology that delivers measurable business impact.
+              We combine Artificial Intelligence, Enterprise AI Development, Cloud Engineering, and Data Analytics to build secure, scalable, and future-ready digital solutions. From strategy and development to deployment and support, we help organizations accelerate innovation with technology that delivers measurable business impact.
             </p>
 
             {/* Features Bar */}
@@ -6430,17 +6430,15 @@ export default function Home() {
                         setIsFloatingNavOpen(false);
                         handleNavClick(sec.id, sec.label, e);
                       }}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
-                        isActive
+                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${isActive
                           ? 'bg-[#0052cc]/10 dark:bg-blue-500/15 text-[#0052cc] dark:text-blue-400'
                           : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'
-                      }`}
+                        }`}
                     >
                       <span>{sec.label}</span>
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          isActive ? 'bg-[#0052cc] dark:bg-blue-400' : 'bg-slate-300 dark:bg-slate-600'
-                        }`}
+                        className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#0052cc] dark:bg-blue-400' : 'bg-slate-300 dark:bg-slate-600'
+                          }`}
                       />
                     </a>
                   );
