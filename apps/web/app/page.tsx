@@ -543,13 +543,35 @@ export default function Home() {
   const [subscribeEmail, setSubscribeEmail] = useState('');
   const [subscribeStatus, setSubscribeStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
 
-  // Auto-reset success message after 8 seconds
+  // Auto-reset success message after 15 seconds
   useEffect(() => {
     if (status === 'success') {
-      const timer = setTimeout(() => setStatus('idle'), 8000);
+      const timer = setTimeout(() => setStatus('idle'), 15000);
       return () => clearTimeout(timer);
     }
   }, [status]);
+
+  // Show non-intrusive WhatsApp prompt after 5 seconds of inactivity (once per session)
+  const [showWhatsAppPrompt, setShowWhatsAppPrompt] = useState(false);
+  const [whatsAppDismissed, setWhatsAppDismissed] = useState(false);
+
+  useEffect(() => {
+    if (whatsAppDismissed) return;
+    let inactivityTimer: ReturnType<typeof setTimeout>;
+    const resetTimer = () => {
+      clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(() => {
+        setShowWhatsAppPrompt(true);
+      }, 5000);
+    };
+    const events = ['mousemove', 'keydown', 'scroll', 'touchstart'];
+    events.forEach((evt) => window.addEventListener(evt, resetTimer, { passive: true }));
+    resetTimer();
+    return () => {
+      clearTimeout(inactivityTimer);
+      events.forEach((evt) => window.removeEventListener(evt, resetTimer));
+    };
+  }, [whatsAppDismissed]);
 
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
@@ -575,6 +597,18 @@ export default function Home() {
   const [openHomeFaq, setOpenHomeFaq] = useState<number | null>(null);
 
   const faqHomeData = [
+    {
+      q: "What is the typical timeline for enterprise AI development?",
+      a: "Our enterprise AI development services follow a structured 3-phase delivery model: Discovery & Architecture (2–4 weeks), Custom AI Prototyping & Integration (4–6 weeks), and Production Deployment & Team Training (6–8 weeks)."
+    },
+    {
+      q: "How do you ensure data security and compliance in AI projects?",
+      a: "We follow ISO-aligned security practices, end-to-end TLS/AES encryption, role-based access controls, and strict local data residency policies so sensitive enterprise and government data remains protected."
+    },
+    {
+      q: "Can Algoguido integrate AI solutions with existing ERP/CRM systems?",
+      a: "Yes. We specialize in enterprise CRM ERP integration using REST/GraphQL APIs, webhook event pipelines, and secure middleware connectors—proven across eduAI365 ERP, LeadGrowAI, and custom enterprise deployments."
+    },
     {
       q: "What does Algoguido Technologies Private Limited specialize in?",
       a: "We specialize in developing custom AI solutions, machine learning integrations, scalable enterprise SaaS architectures (ERP/CRM), automated data pipelines, business intelligence dashboards, and cloud migrations."
@@ -1548,7 +1582,7 @@ export default function Home() {
                         Request Demo
                       </motion.a>
                       <motion.a
-                        href="tel:+91XXXXXXXXXX"
+                        href="tel:+918638526521"
                         whileTap={{ scale: 0.96 }}
                         className="flex items-center justify-center rounded-2xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white h-12 w-12 flex-shrink-0 transition-all"
                         aria-label="Call us"
@@ -1556,7 +1590,7 @@ export default function Home() {
                         <Phone className="h-4 w-4" />
                       </motion.a>
                       <motion.a
-                        href="https://wa.me/91XXXXXXXXXX?text=Hi%2C%20I%27d%20like%20to%20learn%20more%20about%20Algoguido%20Technologies"
+                        href="https://wa.me/918638526521?text=Hi%2C%20I%27d%20like%20to%20learn%20more%20about%20Algoguido%20Technologies"
                         target="_blank"
                         rel="noopener noreferrer"
                         whileTap={{ scale: 0.96 }}
@@ -1676,8 +1710,15 @@ export default function Home() {
                 variants={itemVariants}
                 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-6xl leading-[1.08] text-slate-900 dark:text-white tracking-[-0.02em]"
               >
-                Enterprise AI, SaaS & <span className="bg-gradient-to-r from-[#0052cc] via-blue-600 to-purple-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-purple-400">Custom Web Application Development</span>
+                Enterprise AI Development Services & <span className="bg-gradient-to-r from-[#0052cc] via-blue-600 to-purple-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-purple-400">Custom SaaS Solutions</span>
               </motion.h1>
+
+              <motion.p
+                variants={itemVariants}
+                className="text-xs sm:text-sm font-bold text-[#0052cc] dark:text-blue-400 tracking-wide"
+              >
+                Serving Guwahati, Assam &amp; Northeast India — Shillong, Dibrugarh, Jorhat, Tura &amp; Beyond
+              </motion.p>
 
               {/* OpenAI-style rotating word subtitle */}
               <motion.div
@@ -1702,7 +1743,7 @@ export default function Home() {
                 variants={itemVariants}
                 className="text-sm sm:text-base text-slate-650 dark:text-slate-300 leading-relaxed max-w-xl"
               >
-                We build intelligent enterprise software, AI-powered products, cloud-native platforms, and digital ecosystems that enable organizations to innovate faster, automate smarter, and grow with confidence.
+                We deliver enterprise AI development services, custom AI SaaS solutions in Guwahati, AI modernization for enterprises, and data analytics consulting across Northeast India—helping organizations automate faster and scale with confidence.
               </motion.p>
 
               <motion.div
@@ -1710,8 +1751,8 @@ export default function Home() {
                 className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 mt-2 items-stretch sm:items-center w-full"
               >
                 <motion.a
-                  href="/#services"
-                  onClick={(e: any) => handleNavClick('services', 'Solutions', e)}
+                  href="/#contact"
+                  onClick={(e: any) => handleNavClick('contact', 'Contact', e)}
                   whileHover={{
                     scale: 1.04,
                     boxShadow: "0 10px 25px rgba(0, 82, 204, 0.25)"
@@ -1720,20 +1761,14 @@ export default function Home() {
                   className="relative inline-flex items-center justify-center rounded-xl font-bold uppercase tracking-wider text-xs h-13 px-8 bg-gradient-brand text-white overflow-hidden gap-2 transition-all duration-300 w-full sm:w-auto group/cta shadow-md z-10"
                 >
                   <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover/cta:translate-x-full transition-transform duration-1000 ease-out" />
-                  Explore Solutions <ArrowRight className="h-4 w-4 transition-transform group-hover/cta:translate-x-1" />
+                  Get My Free AI Consultation <ArrowRight className="h-4 w-4 transition-transform group-hover/cta:translate-x-1" />
                 </motion.a>
-                <motion.a
-                  href="/#contact"
-                  onClick={(e: any) => handleNavClick('contact', 'Contact', e)}
-                  whileHover={{
-                    scale: 1.04,
-                    boxShadow: "0 10px 25px rgba(0, 82, 204, 0.08)"
-                  }}
-                  whileTap={{ scale: 0.96 }}
+                <Link
+                  href="/enterprise-ai-development"
                   className="inline-flex items-center justify-center rounded-xl font-bold uppercase tracking-wider text-xs h-13 px-8 bg-white/40 dark:bg-white/5 text-slate-800 dark:text-white border border-slate-200/80 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/10 backdrop-blur-md transition-all duration-300 w-full sm:w-auto z-10"
                 >
-                  Schedule Consultation
-                </motion.a>
+                  Enterprise AI Services
+                </Link>
                 <motion.button
                   onClick={() => setIsDemoModalOpen(true)}
                   whileHover={{ scale: 1.03 }}
@@ -1750,7 +1785,22 @@ export default function Home() {
 
               <motion.div
                 variants={itemVariants}
-                className="mt-4 pt-6 border-t border-slate-200/50 dark:border-white/5 flex flex-col gap-2.5 text-left w-full"
+                className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300"
+              >
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                  <ShieldCheck className="h-3.5 w-3.5" /> ISO-Aligned Security
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0052cc]/10 text-[#0052cc] dark:text-blue-400 border border-[#0052cc]/20">
+                  <Award className="h-3.5 w-3.5" /> UDYAM Registered MSME
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#0052cc]" /> Trusted Across Assam &amp; Northeast
+                </span>
+              </motion.div>
+
+              <motion.div
+                variants={itemVariants}
+                className="mt-2 pt-6 border-t border-slate-200/50 dark:border-white/5 flex flex-col gap-2.5 text-left w-full"
               >
                 <span className="text-[10px] font-extrabold text-slate-450 uppercase tracking-widest">
                   Target Industries
@@ -4345,6 +4395,49 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Enterprise AI Development & Modernization Section */}
+        <section className="py-14 md:py-20 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 border-t border-slate-200/60 dark:border-navy-900 relative z-10 bg-slate-50/70 dark:bg-navy-950/40">
+          <div className="max-w-7xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
+              <div className="rounded-2xl border border-slate-200/70 dark:border-white/10 bg-white dark:bg-navy-900/50 p-6 sm:p-8 shadow-sm">
+                <h2 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight mb-3">
+                  Why Choose Enterprise AI Development in Guwahati?
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Algoguido Technologies delivers custom AI SaaS solutions in Guwahati and data analytics consulting across Northeast India—combining dedicated local engineering teams with production-grade LLM, RAG, and cloud architectures.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200/70 dark:border-white/10 bg-white dark:bg-navy-900/50 p-6 sm:p-8 shadow-sm">
+                <h2 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight mb-3">
+                  Our End-to-End AI &amp; SaaS Development Process
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  From discovery (2–4 weeks) and custom prototyping (4–6 weeks) to full cloud deployment and team training (6–8 weeks), our enterprise AI development services ensure predictable ROI and zero operational disruption.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200/70 dark:border-white/10 bg-white dark:bg-navy-900/50 p-6 sm:p-8 shadow-sm">
+                <h2 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight mb-3">
+                  Industry-Specific AI Solutions for the Northeast
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Tailored digital platforms for education (eduAI365 ERP), healthcare, recruitment (Apply4Jobs), retail, and governance across Guwahati, Shillong, Dibrugarh, Jorhat, and Tura.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200/70 dark:border-white/10 bg-white dark:bg-navy-900/50 p-6 sm:p-8 shadow-sm">
+                <h2 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight mb-3">
+                  Key Benefits of AI Modernization for Enterprises
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  AI modernization for enterprises eliminates manual bottlenecks through enterprise CRM ERP integration, automated lead scoring (LeadGrowAI), and real-time BI dashboards.{' '}
+                  <Link href="/enterprise-ai-development" className="text-[#0052cc] dark:text-blue-400 font-bold hover:underline">
+                    Explore our Enterprise AI Development Services →
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* FAQ Section */}
         <section id="faq" className="py-14 md:py-24 px-4 sm:px-8 md:px-16 lg:px-24 xl:px-36 border-t border-b border-slate-200/60 dark:border-navy-900 relative z-10 overflow-hidden" style={{ background: 'linear-gradient(180deg, #ffffff 0%, #fcfbfa 100%)' }}>
           <div className="absolute top-[20%] left-[-10%] w-[300px] h-[300px] bg-[#0052cc]/5 rounded-full blur-[80px] pointer-events-none" />
@@ -4356,7 +4449,7 @@ export default function Home() {
                 Frequently Asked Questions
               </span>
               <h2 className="font-display font-extrabold text-3xl md:text-4.5xl text-slate-900 dark:text-white tracking-tight leading-tight">
-                Answers to Common Inquiries
+                Frequently Asked Questions About AI Development
               </h2>
               <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm max-w-xl leading-relaxed">
                 Learn more about our custom AI systems, software products, and consulting engagements.
@@ -4415,15 +4508,25 @@ export default function Home() {
                     <ShieldCheck className="h-7 w-7" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-green-900 dark:text-white text-lg">Thank You!</h4>
-                    <p className="text-green-700 dark:text-slate-300 text-sm mt-1">Your message was sent successfully. We will follow up soon.</p>
+                    <h4 className="font-bold text-green-900 dark:text-white text-lg">Thank You! Your Consultation Request Is Confirmed</h4>
+                    <p className="text-green-700 dark:text-slate-300 text-sm mt-1">Our solutions team in Guwahati will follow up shortly. Want to fast-track your AI roadmap?</p>
                   </div>
-                  <button
-                    onClick={() => setStatus('idle')}
-                    className="mt-2 px-5 py-2 rounded-xl bg-[#0052cc] text-white text-xs font-bold uppercase tracking-wider hover:bg-blue-700 transition-colors"
-                  >
-                    Send Another Message
-                  </button>
+                  <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+                    <a
+                      href="https://wa.me/918638526521?text=Hi%2C%20I%20just%20submitted%20a%20consultation%20request%20and%20would%20like%20to%20book%20a%2015-minute%20discovery%20call."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider hover:bg-emerald-700 transition-colors inline-flex items-center gap-2"
+                    >
+                      <MessageSquare className="h-3.5 w-3.5" /> Book Instant Discovery Call
+                    </a>
+                    <button
+                      onClick={() => setStatus('idle')}
+                      className="px-5 py-2.5 rounded-xl bg-[#0052cc] text-white text-xs font-bold uppercase tracking-wider hover:bg-blue-700 transition-colors"
+                    >
+                      Send Another Message
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="flex flex-col gap-6">
@@ -5037,7 +5140,7 @@ export default function Home() {
                 </div>
               </a>
               <p className="text-xs leading-relaxed text-slate-300/90 max-w-[280px]">
-                Building AI-powered enterprise platforms, secure cloud infrastructure, and intelligent digital solutions for government and private sectors across India.
+                Building AI-powered enterprise platforms, secure cloud infrastructure, and digital transformation services in Assam and across Northeast India.
               </p>
               {/* Social links */}
               <div className="flex gap-2.5">
@@ -5192,6 +5295,52 @@ export default function Home() {
       </footer>
 
       {/* Apple Premium Page Scroll-up Icon with circular scroll progress ring */}
+      {/* Inactivity WhatsApp Lead Capture Prompt (5s inactivity) */}
+      <AnimatePresence>
+        {showWhatsAppPrompt && !whatsAppDismissed && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            className="fixed bottom-20 xl:bottom-6 left-4 sm:left-6 z-50 max-w-xs rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-2xl p-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-extrabold text-slate-900 dark:text-white">
+                  Need an Enterprise AI Consultation?
+                </p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                  Chat directly with our Guwahati engineering team on WhatsApp for a free project estimate.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setWhatsAppDismissed(true);
+                  setShowWhatsAppPrompt(false);
+                }}
+                aria-label="Dismiss WhatsApp prompt"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <a
+              href="https://wa.me/918638526521?text=Hi%2C%20I%27d%20like%20a%20free%20Enterprise%20AI%20consultation%20from%20Algoguido%20Technologies."
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                setWhatsAppDismissed(true);
+                setShowWhatsAppPrompt(false);
+              }}
+              className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 transition-colors"
+            >
+              <MessageSquare className="h-3.5 w-3.5" /> Chat on WhatsApp
+            </a>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className={`fixed bottom-20 xl:bottom-6 right-6 z-50 pointer-events-auto ${showScrollTop ? 'block' : 'hidden'}`}>
         <motion.button
           onClick={scrollToTop}

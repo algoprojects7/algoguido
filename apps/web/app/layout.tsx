@@ -14,9 +14,9 @@ const getMetadataBase = () => {
 };
 
 export const metadata: Metadata = {
-  title: 'Algoguido Technologies | AI, SaaS & Custom Web Apps',
+  title: 'Enterprise AI Development Services in Guwahati | Algoguido',
   description:
-    'Algoguido Technologies builds AI solutions, SaaS platforms, custom web apps, enterprise CRM/ERP & data analytics in Guwahati, Assam. Start your project today.',
+    'Boost your business with enterprise AI development, SaaS & custom web apps in Guwahati. Get a free consultation today and transform your operations.',
   keywords: [
     'Algoguido Technologies',
     'Algoguido Technologies Private Limited',
@@ -52,10 +52,19 @@ export const metadata: Metadata = {
     'Digital Transformation',
     'Software Development',
     'Technology Consulting',
+    'Enterprise AI Development',
+    'enterprise AI development services',
+    'custom AI SaaS solutions Guwahati',
+    'AI modernization for enterprises',
+    'enterprise CRM ERP integration',
+    'data analytics consulting Northeast India',
+    'AI research and innovation labs',
+    'digital transformation services Assam',
     'SaaS',
     'Custom Web Apps',
     'Custom Web Application Development',
     'Guwahati',
+    'Northeast India',
     'Assam',
     'India',
   ],
@@ -94,23 +103,23 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://algoguido.com',
     siteName: 'Algoguido Technologies',
-    title: 'Algoguido Technologies | AI, SaaS & Custom Web Apps',
+    title: 'Enterprise AI Development Services in Guwahati | Algoguido',
     description:
-      'Algoguido Technologies builds AI solutions, SaaS platforms, custom web apps, enterprise CRM/ERP & data analytics in Guwahati, Assam. Start your project today.',
+      'Boost your business with enterprise AI development, SaaS & custom web apps in Guwahati. Get a free consultation today and transform your operations.',
     images: [
       {
         url: '/hero-image.png',
         width: 1200,
         height: 630,
-        alt: 'Algoguido Technologies - Enterprise AI, SaaS & Custom Web Application Development',
+        alt: 'Algoguido Technologies - Enterprise AI Development Services in Guwahati',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Algoguido Technologies | AI, SaaS & Custom Web Apps',
+    title: 'Enterprise AI Development Services in Guwahati | Algoguido',
     description:
-      'Algoguido Technologies builds AI solutions, SaaS platforms, custom web apps, enterprise CRM/ERP & data analytics in Guwahati, Assam. Start your project today.',
+      'Boost your business with enterprise AI development, SaaS & custom web apps in Guwahati. Get a free consultation today and transform your operations.',
     images: ['/hero-image.png'],
     creator: '@algoguido',
     site: '@algoguido',
@@ -146,7 +155,7 @@ export default function RootLayout({
         'url': 'https://algoguido.com',
         'logo': 'https://algoguido.com/logo.png',
         'email': 'info@algoguido.com',
-        'telephone': '+91-XXXXXXXXXX',
+        'telephone': '+91-8638526521',
         'foundingDate': '2026',
         'founder': {
           '@type': 'Person',
@@ -191,6 +200,52 @@ export default function RootLayout({
           'https://youtube.com/@algoguidotechnologies',
           'https://www.facebook.com/profile.php?id=61586078301070&sk=about',
         ],
+      },
+      {
+        '@type': 'LocalBusiness',
+        '@id': 'https://algoguido.com/#localbusiness',
+        'name': 'Algoguido Technologies Private Limited',
+        'image': 'https://algoguido.com/logo.png',
+        'url': 'https://algoguido.com',
+        'telephone': '+91-8638526521',
+        'email': 'info@algoguido.com',
+        'priceRange': '$$',
+        'address': {
+          '@type': 'PostalAddress',
+          'streetAddress': 'Guwahati IT Hub',
+          'addressLocality': 'Guwahati',
+          'addressRegion': 'Assam',
+          'postalCode': '781001',
+          'addressCountry': 'IN',
+        },
+        'geo': {
+          '@type': 'GeoCoordinates',
+          'latitude': 26.1445,
+          'longitude': 91.7362,
+        },
+        'areaServed': [
+          { '@type': 'City', 'name': 'Guwahati' },
+          { '@type': 'State', 'name': 'Assam' },
+          { '@type': 'City', 'name': 'Shillong' },
+          { '@type': 'City', 'name': 'Tura' },
+          { '@type': 'City', 'name': 'Dibrugarh' },
+          { '@type': 'City', 'name': 'Jorhat' },
+          { '@type': 'City', 'name': 'Dhubri' },
+          { '@type': 'City', 'name': 'Goalpara' },
+          { '@type': 'City', 'name': 'Mankachar' },
+          { '@type': 'Place', 'name': 'Northeast India' },
+        ],
+        'openingHoursSpecification': [
+          {
+            '@type': 'OpeningHoursSpecification',
+            'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            'opens': '09:30',
+            'closes': '19:00',
+          },
+        ],
+        'parentOrganization': {
+          '@id': 'https://algoguido.com/#organization',
+        },
       },
       {
         '@type': 'WebSite',

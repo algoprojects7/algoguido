@@ -73,6 +73,7 @@ export default function SitemapPage() {
       description: 'Tailored technology integrations for businesses.',
       color: 'from-cyan-500 to-blue-600',
       items: [
+        { name: 'Enterprise AI Development Services', href: '/enterprise-ai-development', description: 'Custom AI SaaS solutions, AI modernization, and CRM/ERP integration in Guwahati.', icon: Brain },
         { name: 'ERP Platforms', href: '/#services', description: 'Integrated databases, inventory tracking, and workflows.', icon: Database },
         { name: 'CRM & Growth Systems', href: '/#services', description: 'Pipeline analytics, campaigns, and lead conversions.', icon: Users },
         { name: 'AI Automation & Agents', href: '/#services', description: 'Large Language Models (LLMs) and custom automated workflows.', icon: Brain },
