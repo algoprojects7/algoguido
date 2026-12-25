@@ -151,7 +151,7 @@ export default function EnterpriseAIDevelopmentPage() {
               href="/#contact"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0052cc] hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider px-7 py-4 shadow-md transition-colors"
             >
-              Get My Free AI Consultation <ArrowRight className="h-4 w-4" />
+              Get Our Free AI Consultation <ArrowRight className="h-4 w-4" />
             </Link>
             <a
               href="https://wa.me/918638526521?text=Hi%2C%20I%27d%20like%20to%20discuss%20Enterprise%20AI%20Development%20Services."
