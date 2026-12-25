@@ -1582,7 +1582,7 @@ export default function Home() {
                         Request Demo
                       </motion.a>
                       <motion.a
-                        href="tel:+918638526521"
+                        href="tel:+916003526521"
                         whileTap={{ scale: 0.96 }}
                         className="flex items-center justify-center rounded-2xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-white h-12 w-12 flex-shrink-0 transition-all"
                         aria-label="Call us"
@@ -5046,20 +5046,30 @@ export default function Home() {
                     <div className="flex flex-col">
                       <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Mobile / WhatsApp</span>
                       <div className="flex flex-col gap-1 mt-0.5">
-                        <a href="tel:+918638526521" className="font-bold text-slate-800 dark:text-slate-200 hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors flex items-center gap-1.5">
-                          +91-8638526521
-                        </a>
-                        <a href="tel:+916003526521" className="font-bold text-slate-850 dark:text-slate-300 hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                        <a href="tel:+916003526521" className="font-bold text-slate-800 dark:text-slate-200 hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors flex items-center gap-1.5">
                           +91-6003526521
                         </a>
-                        <a
-                          href="https://wa.me/918638526521?text=Hi%2C%20I%27d%20like%20to%20learn%20more%20about%20Algoguido%20Technologies"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline mt-0.5"
-                        >
-                          <MessageSquare className="h-3 w-3" /> Chat on WhatsApp
+                        <a href="tel:+918638526521" className="font-bold text-slate-850 dark:text-slate-300 hover:text-[#0052cc] dark:hover:text-blue-400 transition-colors flex items-center gap-1.5">
+                          +91-8638526521
                         </a>
+                        <div className="flex flex-wrap gap-3 mt-0.5">
+                          <a
+                            href="https://wa.me/916003526521?text=Hi%2C%20I%27d%20like%20to%20learn%20more%20about%20Algoguido%20Technologies"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                          >
+                            <MessageSquare className="h-3 w-3" /> WhatsApp (+91-6003526521)
+                          </a>
+                          <a
+                            href="https://wa.me/918638526521?text=Hi%2C%20I%27d%20like%20to%20learn%20more%20about%20Algoguido%20Technologies"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                          >
+                            <MessageSquare className="h-3 w-3" /> WhatsApp (+91-8638526521)
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </div>

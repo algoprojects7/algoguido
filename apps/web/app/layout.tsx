@@ -155,7 +155,21 @@ export default function RootLayout({
         'url': 'https://algoguido.com',
         'logo': 'https://algoguido.com/logo.png',
         'email': 'info@algoguido.com',
-        'telephone': '+91-8638526521',
+        'telephone': '+91-6003526521',
+        'contactPoint': [
+          {
+            '@type': 'ContactPoint',
+            'telephone': '+91-6003526521',
+            'contactType': 'sales',
+            'areaServed': 'IN',
+          },
+          {
+            '@type': 'ContactPoint',
+            'telephone': '+91-8638526521',
+            'contactType': 'customer support',
+            'areaServed': 'IN',
+          },
+        ],
         'foundingDate': '2026',
         'founder': {
           '@type': 'Person',
@@ -207,7 +221,7 @@ export default function RootLayout({
         'name': 'Algoguido Technologies Private Limited',
         'image': 'https://algoguido.com/logo.png',
         'url': 'https://algoguido.com',
-        'telephone': '+91-8638526521',
+        'telephone': '+91-6003526521',
         'email': 'info@algoguido.com',
         'priceRange': '$$',
         'address': {
