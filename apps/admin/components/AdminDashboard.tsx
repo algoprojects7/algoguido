@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, Button, Badge } from '@algoguido/ui';
 import {
   LayoutDashboard,
@@ -27,6 +27,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { motion as originalMotion, AnimatePresence } from 'framer-motion';
+import { adminFetch, getAdminSessionMeta, getAdminToken } from '../lib/auth';
 const motion = originalMotion as any;
 
 
@@ -40,6 +41,12 @@ interface AdminDashboardProps {
 
 export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDashboardProps) {
   const isSuperAdmin = userRole === 'SUPER_ADMIN';
+  const sessionExpiredRef = useRef(false);
+  const handleSessionExpired = () => {
+    if (sessionExpiredRef.current) return;
+    sessionExpiredRef.current = true;
+    onLogout();
+  };
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
 
@@ -187,6 +194,9 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
     }
 
     const syncActiveData = () => {
+      if (sessionExpiredRef.current || !getAdminToken()) {
+        return;
+      }
       if (activeTab === 'dashboard') {
         fetchLeads(true);
         fetchApplications(true);
@@ -308,14 +318,8 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const fetchLeads = async (silent = false) => {
     if (!silent) setLeadsLoading(true);
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
-      const headers: any = {};
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-      const res = await fetch(`${apiUrl}/leads?limit=100&_t=${Date.now()}`, {
-        headers,
+      const res = await adminFetch(`${apiUrl}/leads?limit=100&_t=${Date.now()}`, {
         cache: 'no-store',
       });
       if (res.ok) {
@@ -323,8 +327,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
         const leadsData = data.data || data;
         setLeads(leadsData);
       } else if (res.status === 401) {
-        alert('Admin session expired. Please log in again.');
-        onLogout();
+        handleSessionExpired();
       } else if (!silent) {
         setLeads([]);
       }
@@ -368,14 +371,8 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const fetchApplications = async (silent = false) => {
     if (!silent) setAppsLoading(true);
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
-      const headers: any = {};
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-      const res = await fetch(`${apiUrl}/leads?limit=100&_t=${Date.now()}`, {
-        headers,
+      const res = await adminFetch(`${apiUrl}/leads?limit=100&_t=${Date.now()}`, {
         cache: 'no-store',
       });
       if (res.ok) {
@@ -401,8 +398,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
           })
         );
       } else if (res.status === 401) {
-        alert('Admin session expired. Please log in again.');
-        onLogout();
+        handleSessionExpired();
       } else if (!silent) {
         setApps([]);
       }
@@ -416,7 +412,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const handleUpdateAppStage = async (id: string, stage: string) => {
     setAppActionLoading(true);
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = { 'Content-Type': 'application/json' };
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -450,7 +446,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
     if (!appNoteInput.trim()) return;
     setAppActionLoading(true);
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = { 'Content-Type': 'application/json' };
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -525,7 +521,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const fetchBilling = async () => {
     setBillingLoading(true);
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = {};
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -559,7 +555,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = { 'Content-Type': 'application/json' };
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -608,7 +604,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const handleAddEnterpriseService = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = { 'Content-Type': 'application/json' };
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -672,7 +668,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
       return;
     }
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = {};
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -695,7 +691,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const fetchUsers = async () => {
     setUsersLoading(true);
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = {};
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -719,7 +715,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const handleCreateAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = { 'Content-Type': 'application/json' };
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -755,7 +751,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
       return;
     }
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = {};
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -782,7 +778,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
       return;
     }
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = {};
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -844,7 +840,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
       return;
     }
     try {
-      const token = sessionStorage.getItem('algoguido_admin_token');
+      const token = getAdminToken();
       const headers: any = {};
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -960,7 +956,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
             </div>
             <div className="min-w-0 flex-grow">
               <p className="text-sm font-bold text-slate-800 truncate">
-                {typeof window !== 'undefined' ? sessionStorage.getItem('algoguido_admin_name') || 'Administrator' : 'Administrator'}
+                {typeof window !== 'undefined' ? getAdminSessionMeta().name : 'Administrator'}
               </p>
               <span className={`inline-block text-[9px] font-extrabold tracking-widest uppercase px-1.5 py-0.5 rounded-md mt-0.5 ${isSuperAdmin ? 'bg-violet-100 text-violet-700' : 'bg-sky-100 text-sky-700'
                 }`}>

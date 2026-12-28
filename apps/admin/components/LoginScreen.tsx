@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Button, Card, Input } from '@algoguido/ui';
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, AlertCircle, ArrowRight } from 'lucide-react';
+import { saveAdminSession } from '../lib/auth';
 import { motion as originalMotion } from 'framer-motion';
 const motion = originalMotion as any;
 
@@ -38,13 +39,12 @@ export default function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
 
       if (response.ok) {
         const data = await response.json();
-        if (data.accessToken) {
-          sessionStorage.setItem('algoguido_admin_token', data.accessToken);
-        }
-        if (data.user?.role) {
-          sessionStorage.setItem('algoguido_admin_role', data.user.role);
-          sessionStorage.setItem('algoguido_admin_name', data.user.name || '');
-        }
+        saveAdminSession({
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+          role: data.user?.role,
+          name: data.user?.name || '',
+        });
         onLoginSuccess();
       } else {
         // Fallback checks for local administrative testing if backend responds with error

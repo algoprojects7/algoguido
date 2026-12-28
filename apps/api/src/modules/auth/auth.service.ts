@@ -18,7 +18,7 @@ export class AuthService {
     this.jwtSecret = this.config.get<string>('JWT_SECRET', 'your-super-secret-jwt-key-change-in-production');
     this.jwtRefreshSecret = this.config.get<string>('JWT_REFRESH_SECRET', 'your-super-secret-refresh-key-change-in-production');
     this.jwtExpiration = this.config.get<string>('JWT_EXPIRATION', '15m');
-    this.jwtRefreshExpiration = this.config.get<string>('JWT_REFRESH_EXPIRATION', '7d');
+    this.jwtRefreshExpiration = this.config.get<string>('JWT_REFRESH_EXPIRATION', '365d');
   }
 
   /**
@@ -90,7 +90,7 @@ export class AuthService {
       data: {
         token: refreshToken,
         userId: user.id,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+        expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 365 days
       },
     });
 

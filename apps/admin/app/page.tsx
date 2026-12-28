@@ -5,6 +5,7 @@ import DynamicBackground from '../components/DynamicBackground';
 import LoginScreen from '../components/LoginScreen';
 import AdminDashboard from '../components/AdminDashboard';
 import { ShieldCheck } from 'lucide-react';
+import { getAdminSessionMeta, logoutAdminSession } from '../lib/auth';
 import { motion as originalMotion, AnimatePresence } from 'framer-motion';
 const motion = originalMotion as any;
 
@@ -13,17 +14,12 @@ export default function AdminPage() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [userRole, setUserRole] = useState<string>('ADMIN');
 
-  // Check auth session state on initial mount
+  // Check auth session state on initial mount (persists across browser restarts via localStorage)
   useEffect(() => {
-    try {
-      const authState = sessionStorage.getItem('algoguido_admin_session');
-      if (authState === 'authenticated') {
-        setIsLoggedIn(true);
-        const role = sessionStorage.getItem('algoguido_admin_role');
-        if (role) setUserRole(role);
-      }
-    } catch (e) {
-      console.error('Session storage check failed:', e);
+    const { isAuthenticated, role } = getAdminSessionMeta();
+    if (isAuthenticated) {
+      setIsLoggedIn(true);
+      if (role) setUserRole(role);
     }
     // Subtle delay to feel like authentic telemetry checks
     const timer = setTimeout(() => {
@@ -34,24 +30,13 @@ export default function AdminPage() {
   }, []);
 
   const handleLoginSuccess = () => {
-    try {
-      sessionStorage.setItem('algoguido_admin_session', 'authenticated');
-      const role = sessionStorage.getItem('algoguido_admin_role');
-      if (role) setUserRole(role);
-    } catch (e) {
-      console.error('Session storage save failed:', e);
-    }
+    const { role } = getAdminSessionMeta();
+    if (role) setUserRole(role);
     setIsLoggedIn(true);
   };
 
   const handleLogout = () => {
-    try {
-      sessionStorage.removeItem('algoguido_admin_session');
-      sessionStorage.removeItem('algoguido_admin_role');
-      sessionStorage.removeItem('algoguido_admin_name');
-    } catch (e) {
-      console.error('Session storage remove failed:', e);
-    }
+    void logoutAdminSession();
     setIsLoggedIn(false);
   };
 
