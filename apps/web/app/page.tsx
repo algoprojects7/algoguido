@@ -2048,7 +2048,7 @@ export default function Home() {
                         top: `${y}px`
                       }}
                       animate={{
-                        y: [y, y - 6, y],
+                        y: [0, -6, 0],
                       }}
                       transition={{
                         duration: 4 + (idx % 3),
