@@ -1725,7 +1725,7 @@ export default function Home() {
             </div>
           </motion.div>
 
-          <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-10 lg:gap-16 items-center relative z-10">
+          <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-10 lg:gap-16 items-start relative z-10">
             {/* Hero Left Content */}
             <motion.div
               variants={containerVariants}
@@ -2058,7 +2058,7 @@ export default function Home() {
                     repeat: Infinity,
                     ease: "easeInOut"
                   }}
-                  className="absolute -left-[30px] top-[40px] w-40 p-3.5 rounded-2xl bg-white/75 dark:bg-navy-950/75 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl shadow-xl z-30"
+                  className="absolute -left-[30px] top-[16px] w-40 p-3.5 rounded-2xl bg-white/75 dark:bg-navy-950/75 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl shadow-xl z-30"
                 >
                   <div className="flex items-center justify-between gap-1 mb-1.5">
                     <span className="text-[7px] font-bold text-emerald-600 bg-emerald-500/10 dark:bg-emerald-500/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">LIVE</span>
@@ -2084,7 +2084,7 @@ export default function Home() {
                     ease: "easeInOut",
                     delay: 1
                   }}
-                  className="absolute -right-[30px] top-[40px] w-40 p-3.5 rounded-2xl bg-white/75 dark:bg-navy-950/75 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl shadow-xl z-30"
+                  className="absolute -right-[30px] top-[16px] w-40 p-3.5 rounded-2xl bg-white/75 dark:bg-navy-950/75 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl shadow-xl z-30"
                 >
                   <div className="flex items-center justify-between gap-1 mb-1.5">
                     <span className="text-[7px] font-bold text-blue-600 bg-blue-500/10 dark:bg-blue-500/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">ACTIVE</span>
