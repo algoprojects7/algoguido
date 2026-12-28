@@ -2145,6 +2145,110 @@ export default function Home() {
                   <p className="text-[11px] font-extrabold text-slate-800 dark:text-white tracking-tight">Apply4Jobs</p>
                   <p className="text-[8px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">Intelligent Recruitment</p>
                 </motion.div>
+
+                {/* Floating Product Card 5: LeadFinder */}
+                <motion.div
+                  style={{
+                    x: heroMouse.x * -14,
+                    y: heroMouse.y * -14,
+                  }}
+                  animate={{
+                    y: [0, -9, 0],
+                    rotate: [2, -2, 2]
+                  }}
+                  transition={{
+                    duration: 5.8,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 1.5
+                  }}
+                  className="absolute -left-[85px] top-[215px] w-40 p-3.5 rounded-2xl bg-white/75 dark:bg-navy-950/75 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl shadow-xl z-30"
+                >
+                  <div className="flex items-center justify-between gap-1 mb-1.5">
+                    <span className="text-[7px] font-bold text-cyan-600 bg-cyan-500/10 dark:bg-cyan-500/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">LIVE</span>
+                    <span className="text-[7px] font-bold text-slate-450 dark:text-slate-400 uppercase">Market AI</span>
+                  </div>
+                  <p className="text-[11px] font-extrabold text-slate-800 dark:text-white tracking-tight">LeadFinder</p>
+                  <p className="text-[8px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">10x Market Discovery</p>
+                </motion.div>
+
+                {/* Floating Product Card 6: AlgoDatacenter */}
+                <motion.div
+                  style={{
+                    x: heroMouse.x * 16,
+                    y: heroMouse.y * 16,
+                  }}
+                  animate={{
+                    y: [0, -10, 0],
+                    rotate: [-2, 2, -2]
+                  }}
+                  transition={{
+                    duration: 6.4,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 2.5
+                  }}
+                  className="absolute -right-[85px] top-[215px] w-40 p-3.5 rounded-2xl bg-white/75 dark:bg-navy-950/75 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl shadow-xl z-30"
+                >
+                  <div className="flex items-center justify-between gap-1 mb-1.5">
+                    <span className="text-[7px] font-bold text-amber-600 bg-amber-500/10 dark:bg-amber-500/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">LIVE</span>
+                    <span className="text-[7px] font-bold text-slate-450 dark:text-slate-400 uppercase">Cloud Infra</span>
+                  </div>
+                  <p className="text-[11px] font-extrabold text-slate-800 dark:text-white tracking-tight">AlgoDatacenter</p>
+                  <p className="text-[8px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">High-Uptime Cloud &amp; AI</p>
+                </motion.div>
+
+                {/* Floating Product Card 7: WholesaleGrocer */}
+                <motion.div
+                  style={{
+                    x: heroMouse.x * 10,
+                    y: heroMouse.y * 10,
+                  }}
+                  animate={{
+                    y: [0, -8, 0],
+                    rotate: [-1.5, 1.5, -1.5]
+                  }}
+                  transition={{
+                    duration: 5.6,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 0.8
+                  }}
+                  className="absolute left-[170px] top-[4px] w-40 p-3.5 rounded-2xl bg-white/75 dark:bg-navy-950/75 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl shadow-xl z-30"
+                >
+                  <div className="flex items-center justify-between gap-1 mb-1.5">
+                    <span className="text-[7px] font-bold text-emerald-600 bg-emerald-500/10 dark:bg-emerald-500/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">LIVE</span>
+                    <span className="text-[7px] font-bold text-slate-450 dark:text-slate-400 uppercase">B2C Retail</span>
+                  </div>
+                  <p className="text-[11px] font-extrabold text-slate-800 dark:text-white tracking-tight">WholesaleGrocer</p>
+                  <p className="text-[8px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">Smart B2C Marketplace</p>
+                </motion.div>
+
+                {/* Floating Product Card 8: MedScholar */}
+                <motion.div
+                  style={{
+                    x: heroMouse.x * -10,
+                    y: heroMouse.y * -10,
+                  }}
+                  animate={{
+                    y: [0, -8, 0],
+                    rotate: [1.5, -1.5, 1.5]
+                  }}
+                  transition={{
+                    duration: 5.9,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 1.8
+                  }}
+                  className="absolute left-[170px] -bottom-[4px] w-40 p-3.5 rounded-2xl bg-white/75 dark:bg-navy-950/75 border border-slate-200/50 dark:border-white/10 backdrop-blur-xl shadow-xl z-30"
+                >
+                  <div className="flex items-center justify-between gap-1 mb-1.5">
+                    <span className="text-[7px] font-bold text-indigo-600 bg-indigo-500/10 dark:bg-indigo-500/20 px-1.5 py-0.5 rounded-full uppercase tracking-wider">LIVE</span>
+                    <span className="text-[7px] font-bold text-slate-450 dark:text-slate-400 uppercase">Med Edu</span>
+                  </div>
+                  <p className="text-[11px] font-extrabold text-slate-800 dark:text-white tracking-tight">MedScholar</p>
+                  <p className="text-[8px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">MBBS &amp; BDS Scholarship Portal</p>
+                </motion.div>
               </div>
             </motion.div>
           </div>
