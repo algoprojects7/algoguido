@@ -160,7 +160,7 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
     { id: 'createadmin', name: 'Create Admin', icon: UserPlus, restricted: true },
     { id: 'billing', name: 'Razorpay Billing', icon: CreditCard },
     { id: 'settings', name: 'Settings', icon: Settings, restricted: true },
-    { id: 'webmail', name: 'Web Mail', icon: Mail, href: 'https://mail.algoguido.com:2096/', isExternal: true },
+    { id: 'webmail', name: 'Web Mail', icon: Mail, href: 'https://mail.hostinger.com', isExternal: true },
   ];
 
   // ADMIN role cannot see restricted nav items at all
