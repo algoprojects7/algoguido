@@ -53,7 +53,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeroVisual } from '@/components/MobileHeroVisual';
-import { useCookieConsent } from '@/components/cookie-consent';
+import {
+  useCookieConsent,
+  getMarketingAttribution,
+  formatAttributionNote,
+} from '@/components/cookie-consent';
 
 const motion = originalMotion as any;
 
@@ -488,7 +492,7 @@ const itemVariants = {
 };
 
 export default function Home() {
-  const { openPreferences } = useCookieConsent();
+  const { openPreferences, consent } = useCookieConsent();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
@@ -568,6 +572,7 @@ export default function Home() {
     setQuickLeadStatus('submitting');
     try {
       const isEmail = quickLead.contact.includes('@');
+      const attr = consent?.marketing ? getMarketingAttribution() : null;
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -576,12 +581,19 @@ export default function Home() {
           email: isEmail ? quickLead.contact : 'lead@algoguido.com',
           phone: isEmail ? '' : quickLead.contact,
           subject: `Quick AI Consultation: ${quickLead.requirement}`,
-          message: `5s Sticky Lead Capture | Contact: ${quickLead.contact} | Requirement: ${quickLead.requirement}`,
+          message: `5s Sticky Lead Capture | Contact: ${quickLead.contact} | Requirement: ${quickLead.requirement}${formatAttributionNote(attr)}`,
           source: 'STICKY_5S_MODAL',
+          attribution: attr ?? undefined,
         }),
       });
       if (res.ok) {
         setQuickLeadStatus('success');
+        if (consent?.analytics || consent?.marketing) {
+          window.gtag?.('event', 'generate_lead', {
+            lead_source: 'STICKY_5S_MODAL',
+            requirement: quickLead.requirement,
+          });
+        }
       } else {
         setQuickLeadStatus('error');
       }
@@ -801,6 +813,7 @@ export default function Home() {
 
     try {
       const apiUrl = '/api';
+      const attr = consent?.marketing ? getMarketingAttribution() : null;
       const response = await fetch(`${apiUrl}/leads`, {
         method: 'POST',
         headers: {
@@ -812,13 +825,20 @@ export default function Home() {
           phone: formData.phone ? `${countryCode} ${formData.phone}` : undefined,
           company: formData.company || undefined,
           subject: `Website contact form - ${formData.requirement}`,
-          message: formData.message,
+          message: `${formData.message}${formatAttributionNote(attr)}`,
           source: 'WEBSITE_CONTACT',
+          attribution: attr ?? undefined,
         }),
       });
 
       if (response.ok) {
         setStatus('success');
+        if (consent?.analytics || consent?.marketing) {
+          window.gtag?.('event', 'generate_lead', {
+            lead_source: 'WEBSITE_CONTACT',
+            requirement: formData.requirement,
+          });
+        }
         setFormData({
           name: '',
           email: '',
