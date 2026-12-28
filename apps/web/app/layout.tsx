@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { AIProcessingLoader } from '@algoguido/ui';
-import { Analytics } from '@vercel/analytics/next';
+import {
+  CookieConsentProvider,
+  CookieBanner,
+  CookiePreferencesModal,
+  ConsentGatedAnalytics,
+} from '../components/cookie-consent';
 import './globals.css';
 
 const getMetadataBase = () => {
@@ -292,9 +297,13 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-white text-slate-900 font-sans antialiased min-h-screen flex flex-col bg-mesh">
-        {children}
-        <AIProcessingLoader />
-        <Analytics />
+        <CookieConsentProvider>
+          {children}
+          <AIProcessingLoader />
+          <ConsentGatedAnalytics />
+          <CookieBanner />
+          <CookiePreferencesModal />
+        </CookieConsentProvider>
       </body>
     </html>
   );

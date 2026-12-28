@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ManageCookiesButton } from '../../components/cookie-consent';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Algoguido Technologies',
@@ -108,7 +109,8 @@ const policyData = [
     subsections: [
       { heading: 'Cookies and Web Beacons', text: 'We may use cookies, web beacons, tracking pixels, and other tracking technologies on our site to help customize the site and improve your experience. When you access our site, your personal information is not collected through the use of tracking technology. Most browsers are set to accept cookies by default. You can remove or reject cookies, but be aware that such action could affect the availability and functionality of the site.' },
       { heading: 'Internet-Based Advertising', text: 'Additionally, we may use third-party software to serve ads on our site, implement email marketing campaigns, and manage other interactive marketing initiatives. This third-party software may use cookies or similar tracking technology to help manage and optimize your online experience with us.' },
-      { heading: 'Website Analytics', text: 'We may also partner with selected third-party vendors, such as Google Analytics, to allow tracking technologies and remarketing services on our site through the use of first-party cookies and third-party cookies, to analyze and track users\' use of our site, determine the popularity of certain content, and better understand online activity.' },
+      { heading: 'Website Analytics', text: 'We may also partner with selected third-party vendors, such as Vercel Analytics or Google Analytics, to allow tracking technologies on our site only after you grant analytics consent, helping us understand content popularity and improve user experience.' },
+      { heading: 'Cookie Categories & Your Choices', text: 'We categorize cookies into Essential (always active for core site security and saving your consent), Analytics (optional performance measurement), and Marketing & Attribution (optional campaign measurement). You can change or withdraw your consent at any time using the button below or the Cookie Settings link in the footer.' },
     ],
     bullets: [],
   },
@@ -371,6 +373,11 @@ export default function PrivacyPolicyPage() {
                       <ul className="list-disc pl-5 space-y-1.5 text-slate-655 mt-2">
                         {section.bullets.map((b, i) => <li key={i}>{b}</li>)}
                       </ul>
+                    )}
+                    {section.id === 'tracking-technologies' && (
+                      <div className="pt-2">
+                        <ManageCookiesButton />
+                      </div>
                     )}
                     {'isContactSection' in section && section.isContactSection && (
                       <address className="mt-4 p-6 rounded-2xl bg-gradient-to-br from-[#0052cc]/5 to-blue-50 border border-[#0052cc]/10 not-italic">

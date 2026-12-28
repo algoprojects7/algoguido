@@ -53,6 +53,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeroVisual } from '@/components/MobileHeroVisual';
+import { useCookieConsent } from '@/components/cookie-consent';
 
 const motion = originalMotion as any;
 
@@ -487,6 +488,8 @@ const itemVariants = {
 };
 
 export default function Home() {
+  const { openPreferences } = useCookieConsent();
+
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
     const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -5482,8 +5485,10 @@ export default function Home() {
             <p className="text-[11px] text-slate-400 text-center md:text-left">
               © {new Date().getFullYear()} Algoguido Technologies Pvt. Ltd. All rights reserved.
             </p>
-            <div className="flex items-center gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-5">
               <a href="/privacy-policy" className="text-[11px] text-slate-400 hover:text-white transition-colors">Privacy Policy</a>
+              <span className="text-slate-600 text-[10px]">·</span>
+              <button type="button" onClick={openPreferences} className="text-[11px] text-slate-400 hover:text-white transition-colors">Cookie Settings</button>
               <span className="text-slate-600 text-[10px]">·</span>
               <a href="/terms-of-service" className="text-[11px] text-slate-400 hover:text-white transition-colors">Terms of Service</a>
               <span className="text-slate-600 text-[10px]">·</span>
@@ -5566,6 +5571,7 @@ export default function Home() {
                   <option value="Custom AI SaaS Solutions">Custom AI SaaS Solutions</option>
                   <option value="CRM / ERP Integration">CRM / ERP Integration</option>
                   <option value="Data Analytics Consulting">Data Analytics Consulting</option>
+                  <option value="Industrial Partnership">Industrial Partnership</option>
                 </select>
                 {quickLeadStatus === 'error' && (
                   <p className="text-[11px] text-red-600 dark:text-red-400 font-semibold">
