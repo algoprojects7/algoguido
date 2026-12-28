@@ -68,12 +68,15 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
   const [leads, setLeads] = useState<any[]>([]);
   const [leadsLoading, setLeadsLoading] = useState(false);
   const [leadSearchQuery, setLeadSearchQuery] = useState('');
+  const [selectedLeadIds, setSelectedLeadIds] = useState<string[]>([]);
 
   // Applications states
   const [apps, setApps] = useState<any[]>([]);
   const [appsLoading, setAppsLoading] = useState(false);
   const [appSearchQuery, setAppSearchQuery] = useState('');
   const [appProgramFilter, setAppProgramFilter] = useState<'ALL' | 'Academic Project' | 'Industrial Internship' | 'EDUCATION_PORTAL'>('ALL');
+  const [selectedAppIds, setSelectedAppIds] = useState<string[]>([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
   const [appNoteInput, setAppNoteInput] = useState('');
   const [appActionLoading, setAppActionLoading] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string>('');
@@ -840,19 +843,15 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
       return;
     }
     try {
-      const token = getAdminToken();
-      const headers: any = {};
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-      const res = await fetch(`${apiUrl}/leads/${id}`, {
+      const res = await adminFetch(`${apiUrl}/leads/${id}`, {
         method: 'DELETE',
-        headers,
       });
       if (res.ok) {
         setLeads((prev) => prev.filter((l) => l.id !== id));
         setApps((prev) => prev.filter((a) => a.id !== id));
+        setSelectedLeadIds((prev) => prev.filter((item) => item !== id));
+        setSelectedAppIds((prev) => prev.filter((item) => item !== id));
         alert(`${type === 'application' ? 'Application' : 'Lead'} deleted successfully.`);
       } else {
         const errText = await res.text();
@@ -860,6 +859,82 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
       }
     } catch (e: any) {
       alert(`Network error: ${e.message}`);
+    }
+  };
+
+  const toggleRowSelection = (
+    id: string,
+    setSelected: React.Dispatch<React.SetStateAction<string[]>>
+  ) => {
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAllRows = (
+    visibleIds: string[],
+    selectedIds: string[],
+    setSelected: React.Dispatch<React.SetStateAction<string[]>>
+  ) => {
+    const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedIds.includes(id));
+    if (allSelected) {
+      setSelected((prev) => prev.filter((id) => !visibleIds.includes(id)));
+    } else {
+      setSelected((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  };
+
+  const handleBulkDelete = async (
+    ids: string[],
+    type: 'lead' | 'application',
+    isAll: boolean = false
+  ) => {
+    if (ids.length === 0 || bulkDeleting) return;
+
+    const label = type === 'application' ? 'application' : 'lead';
+    const scopeText = isAll
+      ? `ALL ${ids.length} ${label}${ids.length > 1 ? 's' : ''}`
+      : `${ids.length} selected ${label}${ids.length > 1 ? 's' : ''}`;
+
+    if (!window.confirm(`Are you sure you want to delete ${scopeText}? This action cannot be undone.`)) {
+      return;
+    }
+
+    setBulkDeleting(true);
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+      const results = await Promise.allSettled(
+        ids.map(async (id) => {
+          const res = await adminFetch(`${apiUrl}/leads/${id}`, {
+            method: 'DELETE',
+          });
+          if (!res.ok) {
+            throw new Error(`${res.status}`);
+          }
+          return id;
+        })
+      );
+
+      const deletedIds = results
+        .filter((r): r is PromiseFulfilledResult<string> => r.status === 'fulfilled')
+        .map((r) => r.value);
+
+      if (deletedIds.length > 0) {
+        const deletedSet = new Set(deletedIds);
+        setLeads((prev) => prev.filter((l) => !deletedSet.has(l.id)));
+        setApps((prev) => prev.filter((a) => !deletedSet.has(a.id)));
+        setSelectedLeadIds((prev) => prev.filter((id) => !deletedSet.has(id)));
+        setSelectedAppIds((prev) => prev.filter((id) => !deletedSet.has(id)));
+      }
+
+      const failedCount = ids.length - deletedIds.length;
+      if (failedCount > 0) {
+        alert(`Deleted ${deletedIds.length} ${label}(s), but ${failedCount} failed (unauthorized or network error).`);
+      } else {
+        alert(`Deleted ${deletedIds.length} ${label}(s) successfully.`);
+      }
+    } finally {
+      setBulkDeleting(false);
     }
   };
 
@@ -1444,70 +1519,116 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
               /* Leads CRM Tab */
               <div className="flex flex-col gap-6 w-full animate-fade-in pb-12">
                 <Card variant="glass" className="p-6 md:p-8 bg-white/45 border-white/60 shadow-sm w-full">
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                    <div>
-                      <h3 className="font-display font-bold text-lg text-slate-800">Leads CRM Database</h3>
-                      <p className="text-xs text-slate-500">Telemetry records from landing page contact inquiries</p>
-                    </div>
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                      <div className="relative flex-grow md:w-64">
-                        <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                          <Search className="h-4 w-4" />
-                        </span>
-                        <input
-                          type="text"
-                          placeholder="Search leads..."
-                          value={leadSearchQuery}
-                          onChange={(e) => setLeadSearchQuery(e.target.value)}
-                          className="pl-9 pr-3 py-2 rounded-xl text-xs border border-slate-200 bg-white/65 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                        />
-                      </div>
-                      <Button
-                        type="button"
-                        disabled={leadsLoading}
-                        onClick={() => fetchLeads(false)}
-                        variant="outline"
-                        size="sm"
-                        className="text-xs shrink-0 inline-flex items-center gap-1.5"
-                      >
-                        <RefreshCw className={`w-3.5 h-3.5 ${leadsLoading ? 'animate-spin' : ''}`} />
-                        {leadsLoading ? 'Refreshing...' : 'Refresh'}
-                      </Button>
-                    </div>
-                  </div>
+                  {(() => {
+                    const filteredLeads = leads.filter((l) =>
+                      l.name?.toLowerCase()?.includes(leadSearchQuery.toLowerCase()) ||
+                      l.email?.toLowerCase()?.includes(leadSearchQuery.toLowerCase()) ||
+                      l.company?.toLowerCase()?.includes(leadSearchQuery.toLowerCase())
+                    );
+                    const visibleLeadIds = filteredLeads.map((l) => l.id);
+                    const selectedVisibleLeads = visibleLeadIds.filter((id) => selectedLeadIds.includes(id));
+                    const allLeadsSelected = visibleLeadIds.length > 0 && selectedVisibleLeads.length === visibleLeadIds.length;
 
-                  {leadsLoading ? (
-                    <div className="py-12 flex justify-center text-slate-400 font-bold animate-pulse text-sm">
-                      Syncing CRM registry logs...
-                    </div>
-                  ) : leads.length === 0 ? (
-                    <div className="py-12 text-center text-slate-400 text-sm font-medium">
-                      No leads registered. Seed database or submit landing page forms to generate.
-                    </div>
-                  ) : (
-                    <div className="overflow-x-auto w-full">
-                      <table className="w-full text-left border-collapse min-w-[800px]">
-                        <thead>
-                          <tr className="border-b border-slate-200/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
-                            <th className="pb-3 w-[180px]">Lead Name</th>
-                            <th className="pb-3 w-[200px]">Email & Contact</th>
-                            <th className="pb-3 w-[150px]">Company</th>
-                            <th className="pb-3 text-center">Score</th>
-                            <th className="pb-3 text-center">Stage</th>
-                            <th className="pb-3">Inquiry Source</th>
-                            <th className="pb-3 text-right w-[150px]">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 text-slate-700 text-xs">
-                          {leads
-                            .filter((l) =>
-                              l.name?.toLowerCase()?.includes(leadSearchQuery.toLowerCase()) ||
-                              l.email?.toLowerCase()?.includes(leadSearchQuery.toLowerCase()) ||
-                              l.company?.toLowerCase()?.includes(leadSearchQuery.toLowerCase())
-                            )
-                            .map((l) => (
-                              <tr key={l.id} className="hover:bg-slate-50/20 transition-colors">
-                                <td className="py-3.5">
+                    return (
+                      <>
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                          <div>
+                            <h3 className="font-display font-bold text-lg text-slate-800">Leads CRM Database</h3>
+                            <p className="text-xs text-slate-500">Telemetry records from landing page contact inquiries</p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+                            <div className="relative flex-grow md:w-64">
+                              <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <Search className="h-4 w-4" />
+                              </span>
+                              <input
+                                type="text"
+                                placeholder="Search leads..."
+                                value={leadSearchQuery}
+                                onChange={(e) => setLeadSearchQuery(e.target.value)}
+                                className="pl-9 pr-3 py-2 rounded-xl text-xs border border-slate-200 bg-white/65 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
+                              />
+                            </div>
+                            {selectedVisibleLeads.length > 0 && (
+                              <button
+                                type="button"
+                                disabled={bulkDeleting}
+                                onClick={() => handleBulkDelete(selectedVisibleLeads, 'lead', false)}
+                                className="px-3 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm transition-colors disabled:opacity-50 shrink-0"
+                              >
+                                {bulkDeleting ? 'Deleting...' : `Delete Selected (${selectedVisibleLeads.length})`}
+                              </button>
+                            )}
+                            {visibleLeadIds.length > 0 && (
+                              <button
+                                type="button"
+                                disabled={bulkDeleting}
+                                onClick={() => handleBulkDelete(visibleLeadIds, 'lead', true)}
+                                className="px-3 py-2 rounded-xl text-xs font-bold border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 transition-colors disabled:opacity-50 shrink-0"
+                              >
+                                Delete All ({visibleLeadIds.length})
+                              </button>
+                            )}
+                            <Button
+                              type="button"
+                              disabled={leadsLoading}
+                              onClick={() => fetchLeads(false)}
+                              variant="outline"
+                              size="sm"
+                              className="text-xs shrink-0 inline-flex items-center gap-1.5"
+                            >
+                              <RefreshCw className={`w-3.5 h-3.5 ${leadsLoading ? 'animate-spin' : ''}`} />
+                              {leadsLoading ? 'Refreshing...' : 'Refresh'}
+                            </Button>
+                          </div>
+                        </div>
+
+                        {leadsLoading ? (
+                          <div className="py-12 flex justify-center text-slate-400 font-bold animate-pulse text-sm">
+                            Syncing CRM registry logs...
+                          </div>
+                        ) : filteredLeads.length === 0 ? (
+                          <div className="py-12 text-center text-slate-400 text-sm font-medium">
+                            {leads.length === 0
+                              ? 'No leads registered. Seed database or submit landing page forms to generate.'
+                              : 'No matching leads found.'}
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto w-full">
+                            <table className="w-full text-left border-collapse min-w-[840px]">
+                              <thead>
+                                <tr className="border-b border-slate-200/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                                  <th className="pb-3 pr-3 w-10">
+                                    <input
+                                      type="checkbox"
+                                      aria-label="Select all leads"
+                                      checked={allLeadsSelected}
+                                      onChange={() => toggleSelectAllRows(visibleLeadIds, selectedLeadIds, setSelectedLeadIds)}
+                                      className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer"
+                                    />
+                                  </th>
+                                  <th className="pb-3 w-[180px]">Lead Name</th>
+                                  <th className="pb-3 w-[200px]">Email & Contact</th>
+                                  <th className="pb-3 w-[150px]">Company</th>
+                                  <th className="pb-3 text-center">Score</th>
+                                  <th className="pb-3 text-center">Stage</th>
+                                  <th className="pb-3">Inquiry Source</th>
+                                  <th className="pb-3 text-right w-[150px]">Actions</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100 text-slate-700 text-xs">
+                                {filteredLeads.map((l) => (
+                                  <tr key={l.id} className={`hover:bg-slate-50/20 transition-colors ${selectedLeadIds.includes(l.id) ? 'bg-indigo-50/40' : ''}`}>
+                                    <td className="py-3.5 pr-3">
+                                      <input
+                                        type="checkbox"
+                                        aria-label={`Select lead ${l.name}`}
+                                        checked={selectedLeadIds.includes(l.id)}
+                                        onChange={() => toggleRowSelection(l.id, setSelectedLeadIds)}
+                                        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer"
+                                      />
+                                    </td>
+                                    <td className="py-3.5">
                                   <div className="font-semibold text-slate-800">{l.name}</div>
                                   <div className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[200px]">{l.message || l.notes?.[0]?.content}</div>
                                 </td>
@@ -1567,10 +1688,13 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                                 </td>
                               </tr>
                             ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </Card>
 
 
@@ -1580,114 +1704,160 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
               /* Applications Tab */
               <div className="flex flex-col gap-6 w-full animate-fade-in pb-12">
                 <Card variant="glass" className="p-6 md:p-8 bg-white/45 border-white/60 shadow-sm w-full">
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
-                    <div>
-                      <h3 className="font-display font-bold text-lg text-slate-800">Academic &amp; Education Applications</h3>
-                      <p className="text-xs text-slate-500">Academic Project, Industrial Internship, and Education Portal submissions</p>
-                    </div>
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                      <div className="relative flex-grow md:w-64">
-                        <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                          <Search className="h-4 w-4" />
-                        </span>
-                        <input
-                          type="text"
-                          placeholder="Search name, college, topic..."
-                          value={appSearchQuery}
-                          onChange={(e) => setAppSearchQuery(e.target.value)}
-                          className="pl-9 pr-3 py-2 rounded-xl text-xs border border-slate-200 bg-white/65 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
-                        />
-                      </div>
-                      <Button
-                        type="button"
-                        disabled={appsLoading}
-                        onClick={() => fetchApplications(false)}
-                        variant="outline"
-                        size="sm"
-                        className="text-xs shrink-0 inline-flex items-center gap-1.5"
-                      >
-                        <RefreshCw className={`w-3.5 h-3.5 ${appsLoading ? 'animate-spin' : ''}`} />
-                        {appsLoading ? 'Refreshing...' : 'Refresh'}
-                      </Button>
-                    </div>
-                  </div>
-                  {lastSyncedAt && (
-                    <div className="text-[11px] text-slate-400 mb-3">
-                      Live auto-sync every 15s • Last synced at {lastSyncedAt}
-                    </div>
-                  )}
+                  {(() => {
+                    const filteredApps = apps.filter((a) => {
+                      if (appProgramFilter === 'Academic Project') {
+                        if (a.meta?.programType !== 'Academic Project') return false;
+                      } else if (appProgramFilter === 'Industrial Internship') {
+                        if (a.meta?.programType !== 'Industrial Internship') return false;
+                      } else if (appProgramFilter === 'EDUCATION_PORTAL') {
+                        if (a.source !== 'EDUCATION_PORTAL') return false;
+                      }
 
-                  {/* Program Type Filter Pills */}
-                  <div className="flex flex-wrap items-center gap-2 mb-6">
-                    {[
-                      { id: 'ALL', label: 'All Applications' },
-                      { id: 'Academic Project', label: 'Academic Project' },
-                      { id: 'Industrial Internship', label: 'Industrial Internship' },
-                      { id: 'EDUCATION_PORTAL', label: 'Education Portal' },
-                    ].map((pill) => (
-                      <button
-                        key={pill.id}
-                        type="button"
-                        onClick={() => setAppProgramFilter(pill.id as any)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors border ${
-                          appProgramFilter === pill.id
-                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                            : 'bg-white/70 text-slate-600 border-slate-200 hover:bg-white'
-                        }`}
-                      >
-                        {pill.label}
-                      </button>
-                    ))}
-                  </div>
+                      const q = appSearchQuery.toLowerCase();
+                      if (!q) return true;
+                      return (
+                        a.name?.toLowerCase()?.includes(q) ||
+                        a.email?.toLowerCase()?.includes(q) ||
+                        a.company?.toLowerCase()?.includes(q) ||
+                        a.meta?.course?.toLowerCase()?.includes(q) ||
+                        a.meta?.selectedTopic?.toLowerCase()?.includes(q) ||
+                        a.meta?.preferredDomain?.toLowerCase()?.includes(q)
+                      );
+                    });
+                    const visibleAppIds = filteredApps.map((a) => a.id);
+                    const selectedVisibleApps = visibleAppIds.filter((id) => selectedAppIds.includes(id));
+                    const allAppsSelected = visibleAppIds.length > 0 && selectedVisibleApps.length === visibleAppIds.length;
 
-                  {appsLoading ? (
-                    <div className="py-12 flex justify-center text-slate-400 font-bold animate-pulse text-sm">
-                      Syncing academic databases...
-                    </div>
-                  ) : apps.length === 0 ? (
-                    <div className="py-12 text-center text-slate-400 text-sm font-medium">
-                      No student applications registered yet. Submissions from /academic-project and Education portal appear here.
-                    </div>
-                  ) : (
-                    <div className="overflow-x-auto w-full">
-                      <table className="w-full text-left border-collapse min-w-[960px]">
-                        <thead>
-                          <tr className="border-b border-slate-200/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
-                            <th className="pb-3 w-[190px]">Candidate Name</th>
-                            <th className="pb-3 w-[180px]">Email &amp; Contact</th>
-                            <th className="pb-3 w-[190px]">University &amp; Dept</th>
-                            <th className="pb-3 w-[150px]">Program Type</th>
-                            <th className="pb-3 w-[180px]">Domain / Topic</th>
-                            <th className="pb-3 w-[130px]">Applied Date</th>
-                            <th className="pb-3 text-center">Score &amp; Stage</th>
-                            <th className="pb-3 text-right w-[140px]">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 text-slate-700 text-xs">
-                          {apps
-                            .filter((a) => {
-                              if (appProgramFilter === 'Academic Project') {
-                                if (a.meta?.programType !== 'Academic Project') return false;
-                              } else if (appProgramFilter === 'Industrial Internship') {
-                                if (a.meta?.programType !== 'Industrial Internship') return false;
-                              } else if (appProgramFilter === 'EDUCATION_PORTAL') {
-                                if (a.source !== 'EDUCATION_PORTAL') return false;
-                              }
+                    return (
+                      <>
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
+                          <div>
+                            <h3 className="font-display font-bold text-lg text-slate-800">Academic &amp; Education Applications</h3>
+                            <p className="text-xs text-slate-500">Academic Project, Industrial Internship, and Education Portal submissions</p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+                            <div className="relative flex-grow md:w-64">
+                              <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <Search className="h-4 w-4" />
+                              </span>
+                              <input
+                                type="text"
+                                placeholder="Search name, college, topic..."
+                                value={appSearchQuery}
+                                onChange={(e) => setAppSearchQuery(e.target.value)}
+                                className="pl-9 pr-3 py-2 rounded-xl text-xs border border-slate-200 bg-white/65 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full"
+                              />
+                            </div>
+                            {selectedVisibleApps.length > 0 && (
+                              <button
+                                type="button"
+                                disabled={bulkDeleting}
+                                onClick={() => handleBulkDelete(selectedVisibleApps, 'application', false)}
+                                className="px-3 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm transition-colors disabled:opacity-50 shrink-0"
+                              >
+                                {bulkDeleting ? 'Deleting...' : `Delete Selected (${selectedVisibleApps.length})`}
+                              </button>
+                            )}
+                            {visibleAppIds.length > 0 && (
+                              <button
+                                type="button"
+                                disabled={bulkDeleting}
+                                onClick={() => handleBulkDelete(visibleAppIds, 'application', true)}
+                                className="px-3 py-2 rounded-xl text-xs font-bold border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 transition-colors disabled:opacity-50 shrink-0"
+                              >
+                                Delete All ({visibleAppIds.length})
+                              </button>
+                            )}
+                            <Button
+                              type="button"
+                              disabled={appsLoading}
+                              onClick={() => fetchApplications(false)}
+                              variant="outline"
+                              size="sm"
+                              className="text-xs shrink-0 inline-flex items-center gap-1.5"
+                            >
+                              <RefreshCw className={`w-3.5 h-3.5 ${appsLoading ? 'animate-spin' : ''}`} />
+                              {appsLoading ? 'Refreshing...' : 'Refresh'}
+                            </Button>
+                          </div>
+                        </div>
+                        {lastSyncedAt && (
+                          <div className="text-[11px] text-slate-400 mb-3">
+                            Live auto-sync every 15s • Last synced at {lastSyncedAt}
+                          </div>
+                        )}
 
-                              const q = appSearchQuery.toLowerCase();
-                              if (!q) return true;
-                              return (
-                                a.name?.toLowerCase()?.includes(q) ||
-                                a.email?.toLowerCase()?.includes(q) ||
-                                a.company?.toLowerCase()?.includes(q) ||
-                                a.meta?.course?.toLowerCase()?.includes(q) ||
-                                a.meta?.selectedTopic?.toLowerCase()?.includes(q) ||
-                                a.meta?.preferredDomain?.toLowerCase()?.includes(q)
-                              );
-                            })
-                            .map((a) => (
-                              <tr key={a.id} className="hover:bg-slate-50/20 transition-colors">
-                                <td className="py-3.5 pr-2">
+                        {/* Program Type Filter Pills */}
+                        <div className="flex flex-wrap items-center gap-2 mb-6">
+                          {[
+                            { id: 'ALL', label: 'All Applications' },
+                            { id: 'Academic Project', label: 'Academic Project' },
+                            { id: 'Industrial Internship', label: 'Industrial Internship' },
+                            { id: 'EDUCATION_PORTAL', label: 'Education Portal' },
+                          ].map((pill) => (
+                            <button
+                              key={pill.id}
+                              type="button"
+                              onClick={() => setAppProgramFilter(pill.id as any)}
+                              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors border ${
+                                appProgramFilter === pill.id
+                                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                                  : 'bg-white/70 text-slate-600 border-slate-200 hover:bg-white'
+                              }`}
+                            >
+                              {pill.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        {appsLoading ? (
+                          <div className="py-12 flex justify-center text-slate-400 font-bold animate-pulse text-sm">
+                            Syncing academic databases...
+                          </div>
+                        ) : filteredApps.length === 0 ? (
+                          <div className="py-12 text-center text-slate-400 text-sm font-medium">
+                            {apps.length === 0
+                              ? 'No student applications registered yet. Submissions from /academic-project and Education portal appear here.'
+                              : 'No matching applications found.'}
+                          </div>
+                        ) : (
+                          <div className="overflow-x-auto w-full">
+                            <table className="w-full text-left border-collapse min-w-[1000px]">
+                              <thead>
+                                <tr className="border-b border-slate-200/50 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                                  <th className="pb-3 pr-3 w-10">
+                                    <input
+                                      type="checkbox"
+                                      aria-label="Select all applications"
+                                      checked={allAppsSelected}
+                                      onChange={() => toggleSelectAllRows(visibleAppIds, selectedAppIds, setSelectedAppIds)}
+                                      className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer"
+                                    />
+                                  </th>
+                                  <th className="pb-3 w-[190px]">Candidate Name</th>
+                                  <th className="pb-3 w-[180px]">Email &amp; Contact</th>
+                                  <th className="pb-3 w-[190px]">University &amp; Dept</th>
+                                  <th className="pb-3 w-[150px]">Program Type</th>
+                                  <th className="pb-3 w-[180px]">Domain / Topic</th>
+                                  <th className="pb-3 w-[130px]">Applied Date</th>
+                                  <th className="pb-3 text-center">Score &amp; Stage</th>
+                                  <th className="pb-3 text-right w-[140px]">Actions</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100 text-slate-700 text-xs">
+                                {filteredApps.map((a) => (
+                                  <tr key={a.id} className={`hover:bg-slate-50/20 transition-colors ${selectedAppIds.includes(a.id) ? 'bg-indigo-50/40' : ''}`}>
+                                    <td className="py-3.5 pr-3">
+                                      <input
+                                        type="checkbox"
+                                        aria-label={`Select application ${a.name}`}
+                                        checked={selectedAppIds.includes(a.id)}
+                                        onChange={() => toggleRowSelection(a.id, setSelectedAppIds)}
+                                        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600 cursor-pointer"
+                                      />
+                                    </td>
+                                    <td className="py-3.5 pr-2">
                                   <div className="font-semibold text-slate-800">{a.name}</div>
                                   <div className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[180px]">
                                     {a.meta?.course
@@ -1786,10 +1956,13 @@ export default function AdminDashboard({ onLogout, userRole = 'ADMIN' }: AdminDa
                                 </td>
                               </tr>
                             ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                              </tbody>
+                            </table>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </Card>
 
 
