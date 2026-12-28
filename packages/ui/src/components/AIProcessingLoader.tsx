@@ -4,12 +4,9 @@ import * as React from 'react';
 import { cn } from '../utils';
 
 const TELEMETRY_MESSAGES = [
-  'INITIALIZING NEURAL LINK...',
-  'SYNAPSE ENERGIZING...',
-  'OPTIMIZING PAYLOAD...',
-  'TRANSMITTING ENCRYPTED CORE...',
-  'RESOLVING BACKEND COGNITION...',
-  'FINALIZING AI INTEGRATION...'
+  'Loading, please wait...',
+  'Preparing your workspace...',
+  'Almost ready, kindly wait...',
 ];
 
 export function AIProcessingLoader() {
@@ -172,152 +169,84 @@ export function AIProcessingLoader() {
 
   if (!isOpen) return null;
 
-  // Calculate SVG circular stroke offset
-  const radius = 50;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (progress / 100) * circumference;
-
   return (
     <div
       className={cn(
-        'fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-slate-950/80 backdrop-blur-md transition-opacity duration-300',
+        'fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white/80 dark:bg-slate-950/80 backdrop-blur-md transition-opacity duration-300',
         isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
       )}
     >
-      {/* Styles containing the custom animations */}
       <style dangerouslySetInnerHTML={{ __html: `
-        @keyframes ai-energy-pulse {
-          0%, 100% { opacity: 0.6; transform: scale(0.96); box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); }
-          50% { opacity: 1; transform: scale(1.04); box-shadow: 0 0 40px rgba(16, 185, 129, 0.5); }
+        @keyframes ag-logo-grow {
+          0%, 100% { transform: scale(0.94); }
+          50% { transform: scale(1.1); }
         }
-        @keyframes ai-rotate-outer {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
+        @keyframes ag-ring-spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
-        @keyframes ai-rotate-inner {
-          0% { transform: rotate(360deg); }
-          100% { transform: rotate(0deg); }
+        .ag-logo-grow {
+          animation: ag-logo-grow 1.8s ease-in-out infinite;
         }
-        @keyframes ai-scan-line {
-          0% { top: -10%; }
-          100% { top: 110%; }
-        }
-        @keyframes ai-float-particle {
-          0% { transform: translateY(80px) translateX(0) scale(0.8); opacity: 0; }
-          10% { opacity: 0.7; }
-          90% { opacity: 0.7; }
-          100% { transform: translateY(-120px) translateX(var(--drift-x, 15px)) scale(1.2); opacity: 0; }
-        }
-        .animate-ai-pulse {
-          animation: ai-energy-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-        .animate-ai-rotate-out {
-          animation: ai-rotate-outer 8s linear infinite;
-        }
-        .animate-ai-rotate-in {
-          animation: ai-rotate-inner 5s linear infinite;
-        }
-        .animate-ai-scan {
-          animation: ai-scan-line 3s linear infinite;
-        }
-        .animate-ai-particle {
-          animation: ai-float-particle 2.5s ease-in-out infinite;
+        .ag-ring-spin {
+          animation: ag-ring-spin 1.4s linear infinite;
         }
       `}} />
 
-      {/* Cybernetic Container Widget */}
-      <div className="relative w-[360px] p-8 rounded-2xl bg-slate-900/95 border border-emerald-500/30 shadow-[0_0_60px_rgba(16,185,129,0.2)] flex flex-col items-center justify-center overflow-hidden">
-        
-        {/* Futuristic background scan line */}
-        <div className="absolute left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent animate-ai-scan pointer-events-none" />
-        
-        {/* Subtle grid background */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(16,185,129,0.05)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none opacity-40" />
-
-        {/* Ambient background glow inside the card */}
-        <div className="absolute -top-12 -left-12 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
-        {/* Circular Gauge */}
-        <div className="relative w-36 h-36 flex items-center justify-center mb-6">
-          {/* Animated Glowing Outer Ring */}
-          <div className="absolute inset-0 rounded-full border border-dashed border-emerald-500/20 animate-ai-rotate-out" />
-          <div className="absolute inset-2 rounded-full border border-dotted border-emerald-500/40 animate-ai-rotate-in" />
-          
-          {/* Rotating energy core */}
-          <div className="absolute w-24 h-24 rounded-full bg-emerald-950/20 border border-emerald-500/10 animate-ai-pulse" />
-
-          {/* SVG Circular Progress */}
-          <svg className="w-32 h-32 transform -rotate-90 relative z-10">
-            {/* Background path */}
-            <circle
-              cx="64"
-              cy="64"
-              r={radius}
-              className="stroke-slate-800"
-              strokeWidth="6"
-              fill="transparent"
+      <div className="w-[320px] sm:w-[360px] px-4 flex flex-col items-center justify-center">
+        {/* Centered Algoguido Logo with rotating mixed-color ring and growing logo */}
+        <div className="flex items-center gap-3.5 mb-6">
+          <div className="relative h-14 w-14 flex items-center justify-center">
+            <div
+              className={cn(
+                'absolute inset-0 rounded-full',
+                !isFinishing && 'ag-ring-spin'
+              )}
+              style={{
+                background: 'conic-gradient(from 0deg, #0052cc, #7c3aed, #10b981, transparent 72%)',
+                WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px))',
+                mask: 'radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px))',
+              }}
             />
-            {/* Glowing progress stroke */}
-            <circle
-              cx="64"
-              cy="64"
-              r={radius}
-              className="stroke-emerald-400 transition-all duration-100 ease-out"
-              strokeWidth="6"
-              fill="transparent"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              strokeLinecap="round"
-              filter="drop-shadow(0 0 6px rgba(52, 211, 153, 0.6))"
+            <img
+              src="/logo.png"
+              alt="Algoguido Logo"
+              className={cn(
+                'h-9 w-9 object-contain relative z-10',
+                !isFinishing && 'ag-logo-grow'
+              )}
             />
-          </svg>
-
-          {/* Central Percentage Text */}
-          <div className="absolute z-20 flex flex-col items-center justify-center">
-            <span className="text-3xl font-extrabold text-emerald-400 font-mono tracking-tighter drop-shadow-[0_0_10px_rgba(52,211,153,0.6)]">
-              {Math.round(progress)}%
+          </div>
+          <div className="flex flex-col text-left">
+            <span className="font-display font-extrabold text-lg text-slate-900 dark:text-white tracking-tight leading-tight">
+              Algoguido
             </span>
-            <span className="text-[9px] font-bold text-emerald-500/70 uppercase tracking-widest mt-0.5">
-              {isFinishing ? 'READY' : 'ENERGY'}
+            <span className="text-[8px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest leading-none mt-0.5">
+              Technologies Pvt. Ltd.
             </span>
           </div>
         </div>
 
-        {/* Floating energy sparks / particles */}
-        <div className="absolute bottom-20 left-0 right-0 h-20 overflow-hidden pointer-events-none">
-          <div className="absolute left-[20%] w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ai-particle" style={{ '--drift-x': '-20px', animationDelay: '0s' } as React.CSSProperties} />
-          <div className="absolute left-[40%] w-1 h-1 bg-emerald-300 rounded-full animate-ai-particle" style={{ '--drift-x': '15px', animationDelay: '0.4s' } as React.CSSProperties} />
-          <div className="absolute left-[55%] w-2 h-2 bg-emerald-500 rounded-full animate-ai-particle" style={{ '--drift-x': '-10px', animationDelay: '0.9s' } as React.CSSProperties} />
-          <div className="absolute left-[75%] w-1 h-1 bg-emerald-400 rounded-full animate-ai-particle" style={{ '--drift-x': '25px', animationDelay: '1.5s' } as React.CSSProperties} />
-        </div>
-
-        {/* Horizontal Loader Bar */}
-        <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-6 relative">
+        {/* Green Loading Bar */}
+        <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
           <div
-            className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-100 ease-out shadow-[0_0_10px_rgba(16,185,129,0.8)]"
+            className="h-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-green-400 rounded-full transition-all duration-100 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        {/* System Telemetry Text */}
-        <div className="h-6 flex items-center justify-center">
-          <div className="flex items-center gap-2">
-            <span className={cn(
-              "w-2 h-2 rounded-full",
-              isFinishing ? "bg-emerald-400 animate-pulse shadow-[0_0_6px_rgba(52,211,153,1)]" : "bg-emerald-500 animate-ping"
-            )} />
-            <span className="text-[11px] font-mono font-bold tracking-widest text-emerald-400 drop-shadow-[0_0_4px_rgba(52,211,153,0.3)]">
-              {isFinishing ? 'NEURAL RESPONSE COMMITTED' : TELEMETRY_MESSAGES[telemetryIndex]}
-            </span>
-          </div>
+        {/* Dynamic Status Label */}
+        <div className="h-6 flex items-center justify-center gap-2">
+          <span
+            className={cn(
+              'w-2 h-2 rounded-full bg-emerald-500',
+              isFinishing ? 'bg-emerald-400' : 'animate-pulse'
+            )}
+          />
+          <span className="text-xs font-semibold tracking-wide text-slate-700 dark:text-emerald-300">
+            {isFinishing ? 'Ready!' : TELEMETRY_MESSAGES[telemetryIndex]}
+          </span>
         </div>
-
-        {/* Corner HUD markers for premium aesthetics */}
-        <div className="absolute top-3 left-3 w-2.5 h-2.5 border-t border-l border-emerald-500/40" />
-        <div className="absolute top-3 right-3 w-2.5 h-2.5 border-t border-r border-emerald-500/40" />
-        <div className="absolute bottom-3 left-3 w-2.5 h-2.5 border-b border-l border-emerald-500/40" />
-        <div className="absolute bottom-3 right-3 w-2.5 h-2.5 border-b border-r border-emerald-500/40" />
       </div>
     </div>
   );
