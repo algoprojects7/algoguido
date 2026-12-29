@@ -54,10 +54,10 @@ export const metadata: Metadata = {
     siteName: 'Algoguido Technologies',
     images: [
       {
-        url: '/blog/ai_robotics_2027_hero.png',
-        secureUrl: '/blog/ai_robotics_2027_hero.png',
-        width: 1200,
-        height: 630,
+        url: 'https://algoguido.com/blog/ai_robotics_2027_hero.png',
+        secureUrl: 'https://algoguido.com/blog/ai_robotics_2027_hero.png',
+        width: 2400,
+        height: 1260,
         alt: `${TITLE} — Algoguido Technologies`,
         type: 'image/png',
       },
