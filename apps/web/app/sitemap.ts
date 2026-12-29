@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/enterprise-ai-development',
     '/academic-project',
     '/industrial-training',
+    '/blog/ai-and-robotics-2027-how-humanity-can-adapt',
     '/blog/future-of-ai-in-enterprise',
     '/blog/data-analytics-basic-need',
     '/blog/low-cost-lead-generation',

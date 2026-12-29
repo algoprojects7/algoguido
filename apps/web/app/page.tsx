@@ -4370,10 +4370,20 @@ export default function Home() {
               variants={containerVariants}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full"
+              viewport={{ once: true, amount: 0.05 }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full"
             >
               {[
+                {
+                  badge: "Future of Work & Tech",
+                  badgeClass: "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400",
+                  date: "December 29, 2026",
+                  title: "AI and Robotics Impact on Jobs: 2027 Survival Blueprint",
+                  desc: "AI and robotics progress is accelerating 10x faster. Discover how automation threatens jobs, developing nations, and education — and the urgent 3-step blueprint to adapt now.",
+                  href: "/blog/ai-and-robotics-2027-how-humanity-can-adapt",
+                  image: "/blog/ai_robotics_2027_hero.png",
+                  featured: true,
+                },
                 {
                   badge: "AI & Humanity",
                   badgeClass: "bg-amber-50 dark:bg-amber-950/20 text-amber-600 dark:text-amber-400",
@@ -4407,7 +4417,43 @@ export default function Home() {
                   href: "/blog/data-analytics-basic-need",
                 }
               ].map((blog, index) => {
-                const CardContent = (
+                const CardContent = blog.featured && blog.image ? (
+                  <Card
+                    variant="default"
+                    className="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 bg-white dark:bg-navy-900/40 rounded-2xl border border-slate-200/50 dark:border-white/5 hover:shadow-xl hover:border-[#0052cc]/20 dark:hover:border-white/10 transition-all duration-300 group cursor-pointer h-full items-center"
+                  >
+                    <div className="md:col-span-6 flex flex-col gap-4 h-full">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`self-start px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide ${blog.badgeClass}`}>
+                          {blog.badge}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 px-2 py-0.5 rounded-full">
+                          Featured
+                        </span>
+                      </div>
+                      <span className="text-xs text-slate-400 dark:text-slate-500 font-semibold">{blog.date}</span>
+                      <h3 className="font-display font-bold text-slate-800 dark:text-white text-xl leading-snug group-hover:text-[#0052cc] dark:group-hover:text-blue-400 transition-colors duration-200">
+                        {blog.title}
+                      </h3>
+                      <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed line-clamp-3">
+                        {blog.desc}
+                      </p>
+                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0052cc] dark:text-blue-400 group-hover:text-blue-700 transition-colors mt-auto pt-2">
+                        Read Full Article <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                      </div>
+                    </div>
+                    <div className="md:col-span-6 relative w-full aspect-[40/21] bg-[#080f24] rounded-xl overflow-hidden border border-slate-200/50 dark:border-white/5 shadow-sm">
+                      <Image
+                        src={blog.image}
+                        alt={blog.title}
+                        fill
+                        quality={100}
+                        className="object-contain transition-transform duration-500 group-hover:scale-105"
+                        sizes="(max-width: 768px) 100vw, 40vw"
+                      />
+                    </div>
+                  </Card>
+                ) : (
                   <Card
                     variant="default"
                     className="flex flex-col gap-5 p-6 bg-white dark:bg-navy-900/40 rounded-2xl border border-slate-200/50 dark:border-white/5 hover:shadow-xl hover:border-[#0052cc]/20 dark:hover:border-white/10 transition-all duration-300 group cursor-pointer h-full"
@@ -4434,7 +4480,7 @@ export default function Home() {
                     variants={itemVariants}
                     whileHover={{ y: -8, scale: 1.01 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    className="h-full"
+                    className={blog.featured ? 'md:col-span-2 lg:col-span-2 h-full' : 'h-full'}
                   >
                     {blog.href ? (
                       <Link href={blog.href} className="block h-full">
